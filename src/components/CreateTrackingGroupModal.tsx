@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { X, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { useAuth } from '../api/auth';
 
@@ -22,37 +22,36 @@ export const CreateTrackingGroupModal: React.FC<CreateTrackingGroupModalProps> =
   onConfirmSuccess
 }) => {
   const { user } = useAuth();
-  const [isToastShown, setIsToastShown] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const savingRef = useRef(false);
 
   const [error, setError] = useState<string | null>(null);
 
   const handleConfirm = async () => {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setIsSaving(true);
     setError(null);
     try {
       if (onConfirmSuccess) await onConfirmSuccess();
+      onClose('confirm_created_group');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'บันทึกไม่สำเร็จ');
-      return;
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
     }
-    setIsToastShown(true);
-    setTimeout(() => onClose('confirm_created_group'), 1000);
   };
 
   const count = selectedPatients.length;
 
   return (
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
-      {/* Toast Notification */}
-      {isToastShown && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-60 bg-emerald-600 text-white px-6 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-[14px] font-bold animate-bounce">
-          <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
-          <span>สร้างกลุ่มผู้ป่วยติดตามเรียบร้อยแล้ว</span>
-        </div>
-      )}
-
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative border border-slate-100 max-h-[92vh] overflow-y-auto">
+      <div className="modal-panel bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative border border-slate-100 max-h-[92dvh] overflow-y-auto">
         {/* Close X Button */}
         <button
+          type="button"
+          disabled={isSaving}
           onClick={() => onClose()}
           className="absolute top-6 right-6 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors cursor-pointer"
         >
@@ -135,8 +134,10 @@ export const CreateTrackingGroupModal: React.FC<CreateTrackingGroupModalProps> =
         {error && (
           <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[13px] font-medium text-red-700">{error}</div>
         )}
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="modal-actions flex flex-wrap items-center justify-end gap-3 pt-2">
           <button
+            type="button"
+            disabled={isSaving}
             onClick={() => onClose()}
             className="px-6 py-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-2xl font-bold text-[14px] flex items-center gap-2 shadow-2xs transition-colors cursor-pointer"
           >
@@ -145,11 +146,17 @@ export const CreateTrackingGroupModal: React.FC<CreateTrackingGroupModalProps> =
           </button>
 
           <button
+            type="button"
+            disabled={isSaving}
             onClick={handleConfirm}
+            aria-label="ยืนยันการสร้างกลุ่มติดตาม"
             className="px-6 py-3 bg-[#1E58E6] hover:bg-blue-700 text-white rounded-2xl font-bold text-[14px] flex items-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
           >
             <CheckCircle2 className="w-5 h-5 stroke-[2.2]" />
-            <span>ยืนยันการสร้างกลุ่มติดตาม</span>
+            {isSaving ? <span>กำลังบันทึก...</span> : <>
+              <span className="whitespace-nowrap sm:hidden">สร้างกลุ่ม</span>
+              <span className="hidden sm:inline">ยืนยันการสร้างกลุ่มติดตาม</span>
+            </>}
           </button>
         </div>
       </div>

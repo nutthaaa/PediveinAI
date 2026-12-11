@@ -1,3 +1,4 @@
+import { InspectionFilter } from './InspectionFilter';
 import React, { useEffect, useState } from 'react';
 import { api, ApiError } from '../api/client';
 import type { Site, SystemSettings } from '../api/types';
@@ -63,7 +64,7 @@ export const RemoveNeedleModal: React.FC<RemoveNeedleModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-fadeIn">
-      <div className="bg-white rounded-3xl max-w-[540px] w-full p-6 sm:p-7 space-y-5 shadow-2xl relative border border-slate-100 animate-scaleUp">
+      <div className="modal-panel remove-needle-panel bg-white rounded-3xl max-w-[540px] w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 space-y-3 shadow-2xl relative border border-slate-100 animate-scaleUp">
         {/* Close Button X */}
         <button
           onClick={onClose}
@@ -73,7 +74,7 @@ export const RemoveNeedleModal: React.FC<RemoveNeedleModalProps> = ({
         </button>
 
         {/* Modal Header */}
-        <div>
+        <div className="pr-9">
           <span className="text-[11px] font-bold text-[#1E58E6] tracking-wider uppercase block">
             PEDIVEINCARE AI
           </span>
@@ -86,9 +87,9 @@ export const RemoveNeedleModal: React.FC<RemoveNeedleModalProps> = ({
         </div>
 
         {/* Center Syringe Icon & Title */}
-        <div className="text-center space-y-2 pt-1">
-          <div className="w-14 h-14 rounded-full bg-[#1E58E6] text-white flex items-center justify-center mx-auto shadow-md">
-            <SyringeIcon className="w-7 h-7" />
+        <div className="text-center space-y-1">
+          <div className="w-10 h-10 rounded-full bg-[#1E58E6] text-white flex items-center justify-center mx-auto shadow-md">
+            <SyringeIcon className="w-5 h-5" />
           </div>
           <h3 className="text-lg font-extrabold text-slate-900">
             ถอดเข็มแล้ว แต่ยังติดตามต่อ
@@ -100,29 +101,29 @@ export const RemoveNeedleModal: React.FC<RemoveNeedleModalProps> = ({
 
         {/* Data Rows Container */}
         <div className="border border-slate-200/90 rounded-2xl divide-y divide-slate-100 text-[13.5px]">
-          <div className="p-3.5 flex items-center justify-between">
+          <div className="px-3 py-2 flex items-center justify-between gap-3">
             <span className="text-slate-400 font-medium">ตำแหน่ง</span>
             <span className="font-extrabold text-slate-900">{location}</span>
           </div>
 
-          <div className="p-3.5 flex items-center justify-between">
+          <div className="px-3 py-2 flex items-center justify-between gap-3">
             <span className="text-slate-400 font-medium">ช่วงติดตามเดิม</span>
             <span className="font-extrabold text-slate-900">ทุก {site?.interval_hours ?? 2} ชั่วโมง</span>
           </div>
 
-          <div className="p-3.5 flex items-center justify-between">
+          <div className="px-3 py-2 flex items-center justify-between gap-3">
             <span className="text-slate-400 font-medium">ช่วงติดตามหลังถอด</span>
             <span className="font-extrabold text-slate-900">ทุก {postInterval} ชั่วโมง</span>
           </div>
 
-          <div className="p-3.5 flex items-center justify-between">
+          <div className="px-3 py-2 flex items-center justify-between gap-3">
             <span className="text-slate-400 font-medium">เวลาสะสม</span>
             <span className="font-extrabold text-slate-900">
               {site ? `${Math.floor(site.elapsed_hours)} / ${site.duration_hours}` : '-'} ชั่วโมง · คงเดิม
             </span>
           </div>
 
-          <div className="p-3.5 flex items-center justify-between">
+          <div className="px-3 py-2 flex items-center justify-between gap-3">
             <span className="text-slate-400 font-medium">รอบปัจจุบัน</span>
             <span className="font-extrabold text-slate-900">
               รอบ {site?.next_round?.round_no ?? '-'} · นับต่อจากรอบเดิม
@@ -131,7 +132,7 @@ export const RemoveNeedleModal: React.FC<RemoveNeedleModalProps> = ({
         </div>
 
         {/* Info Box */}
-        <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-2xl p-4 flex items-start gap-3 text-left">
+        <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl p-3 flex items-start gap-2 text-left">
           <Clock className="w-5 h-5 text-[#2563EB] shrink-0 mt-0.5" />
           <div className="space-y-0.5">
             <div className="font-bold text-[#1E40AF] text-[13px]">
@@ -144,25 +145,21 @@ export const RemoveNeedleModal: React.FC<RemoveNeedleModalProps> = ({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[13px] font-semibold text-slate-700 block">เหตุผลการถอดเข็ม</label>
-          <select
+          <div className="text-[12px] sm:text-[13px] font-semibold text-slate-700">เหตุผลการถอดเข็ม</div>
+          <InspectionFilter
+            compact
+            className="w-full"
             value={reasons.includes(reason) ? reason : '__other'}
-            onChange={(e) => setReason(e.target.value === '__other' ? '' : e.target.value)}
-            className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-[#1E58E6]"
-          >
-            {reasons.map((r) => (
-              <option key={r} value={r}>
-                {r}
-              </option>
-            ))}
-            <option value="__other">อื่นๆ (ระบุ)</option>
-          </select>
+            onChange={(value) => setReason(value === '__other' ? '' : value)}
+            labelText="เหตุผลการถอดเข็ม"
+            options={[...reasons.map((item) => [item, item] as const), ['__other', 'อื่นๆ (ระบุ)']]}
+          />
           {!reasons.includes(reason) && (
             <input
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="ระบุเหตุผล"
-              className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-[14px] focus:outline-none focus:border-[#1E58E6]"
+              className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-[12px]! sm:text-[14px]! focus:outline-none focus:border-[#1E58E6]"
             />
           )}
         </div>
@@ -172,17 +169,17 @@ export const RemoveNeedleModal: React.FC<RemoveNeedleModalProps> = ({
         )}
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="modal-actions grid grid-cols-2 items-stretch gap-2 sm:gap-3 pt-2">
           <button
             onClick={onClose}
-            className="px-5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-[13.5px] rounded-xl shadow-2xs transition-all cursor-pointer"
+            className="min-w-0 min-h-10 px-3 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-[13.5px] rounded-xl shadow-2xs transition-all cursor-pointer"
           >
             ยกเลิก
           </button>
           <button
             onClick={handleConfirm}
             disabled={!reason.trim() || isSaving}
-            className="disabled:opacity-60 px-5 py-2.5 bg-[#1E58E6] hover:bg-blue-700 text-white font-bold text-[13.5px] rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer active:scale-95"
+            className="disabled:opacity-60 min-w-0 min-h-10 px-3 py-2.5 bg-[#1E58E6] hover:bg-blue-700 text-white font-bold text-[13.5px] rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
           >
             <Activity className="w-4 h-4 stroke-[2.5]" />
             <span>ยืนยันการถอดเข็ม</span>

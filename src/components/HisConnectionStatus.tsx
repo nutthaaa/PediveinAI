@@ -56,29 +56,29 @@ export const HisConnectionStatus: React.FC<HisConnectionStatusProps> = () => {
   const banner = tone(allOk);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-2 sm:space-y-4">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[13px] font-semibold text-[#1E58E6] tracking-tight">การเชื่อมต่อระบบ</span>
-          <h1 className="text-2xl sm:text-[30px] font-bold text-slate-900 tracking-tight mt-0.5">สถานะการเชื่อมต่อระบบ</h1>
-          <p className="text-[13px] text-slate-500 mt-1">ตรวจสอบฐานข้อมูล บริการ AI และการเชื่อมต่อ HIS</p>
+          <span className="text-[12px] sm:text-[13px] font-semibold text-[#1E58E6] tracking-tight">การเชื่อมต่อระบบ</span>
+          <h1 className="text-[20px] sm:text-[28px] font-bold text-slate-900 tracking-tight mt-0.5">สถานะการเชื่อมต่อระบบ</h1>
+          <p className="text-[12px] sm:text-[13px] text-slate-500 mt-1">ตรวจสอบฐานข้อมูล บริการ AI และการเชื่อมต่อ HIS</p>
         </div>
         <button
           onClick={() => status.reload()}
           disabled={status.loading}
-          className="flex items-center gap-2 px-4 py-2.5 bg-[#1E58E6] hover:bg-blue-700 text-white rounded-xl font-medium text-[13px] shadow-xs transition-all cursor-pointer disabled:opacity-70"
+          className="self-end sm:self-auto inline-flex items-center justify-center gap-2 px-3 py-2 bg-[#1E58E6] hover:bg-blue-700 text-white rounded-xl font-medium text-[12px] sm:text-[13px] shadow-xs transition-all cursor-pointer disabled:opacity-70"
         >
           <RefreshCw className={`w-4 h-4 text-white ${status.loading ? 'animate-spin' : ''}`} />
           <span>ทดสอบการเชื่อมต่อ</span>
         </button>
       </div>
 
-      <div className={`border rounded-2xl p-5 shadow-2xs flex items-center gap-4 ${banner.box}`}>
-        <div className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${banner.icon}`}>
-          {allOk === false ? <WifiOff className="w-6 h-6" /> : <Wifi className="w-6 h-6" />}
+      <div className={`border rounded-xl sm:rounded-2xl p-3 sm:p-5 shadow-2xs flex items-center gap-3 ${banner.box}`}>
+        <div className={`w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shrink-0 ${banner.icon}`}>
+          {allOk === false ? <WifiOff className="w-5 h-5 sm:w-6 sm:h-6" /> : <Wifi className="w-5 h-5 sm:w-6 sm:h-6" />}
         </div>
         <div>
-          <h2 className={`text-base sm:text-[18px] font-bold leading-tight ${banner.title}`}>
+          <h2 className={`text-[14px] sm:text-[18px] font-bold leading-tight ${banner.title}`}>
             {status.error
               ? 'ไม่สามารถติดต่อ backend ได้'
               : allOk === null
@@ -87,32 +87,32 @@ export const HisConnectionStatus: React.FC<HisConnectionStatusProps> = () => {
                   ? 'ระบบหลักทำงานตามปกติ'
                   : 'มีบริการที่ไม่พร้อมใช้งาน'}
           </h2>
-          <p className={`text-[13px] font-normal mt-0.5 ${banner.text}`}>
+          <p className={`text-[11px] sm:text-[13px] font-normal mt-0.5 ${banner.text}`}>
             {status.error ?? `ตรวจสอบล่าสุด ${data ? fmtDateTime(data.server_time) : '-'}`}
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-4">
         {services.map(({ key, name, icon: Icon, ok, detail }) => {
           const t = tone(ok);
           return (
-            <div key={key} className={`rounded-2xl border p-5 shadow-2xs space-y-3 ${t.box}`}>
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${t.icon}`}>
+            <div key={key} className={`rounded-xl sm:rounded-2xl border p-3 sm:p-5 shadow-2xs flex items-start gap-3 md:block md:space-y-3 ${t.box}`}>
+              <div className={`w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl flex items-center justify-center ${t.icon}`}>
                 <Icon className="w-5 h-5" />
               </div>
-              <div>
-                <h3 className={`text-[15px] font-bold ${t.title}`}>{name}</h3>
-                <p className={`text-[12.5px] mt-1 ${t.text}`}>{detail}</p>
+              <div className="min-w-0">
+                <h3 className={`text-[13px] sm:text-[15px] font-bold ${t.title}`}>{name}</h3>
+                <p className={`text-[11px] sm:text-[12.5px] leading-relaxed break-words mt-1 ${t.text}`}>{detail}</p>
               </div>
             </div>
           );
         })}
       </div>
 
-      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 flex items-center gap-4 text-blue-950">
+      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-3 sm:p-4 flex items-start sm:items-center gap-3 text-blue-950">
         <ShieldCheck className="w-8 h-8 text-[#1E58E6] shrink-0" />
-        <div className="text-[14px]">
+        <div className="min-w-0 text-[12px] sm:text-[14px]">
           <div className="font-bold text-blue-900">ข้อมูลผู้ป่วยถูกเก็บในฐานข้อมูลของโรงพยาบาล</div>
           <p className="text-blue-700 mt-0.5 text-[12px]">ภาพ IV Site ถูกส่งไปยังบริการ AI ภายในเท่านั้น และไม่ถูกเก็บไว้ในบริการ AI หลังประมวลผล</p>
         </div>

@@ -1,3 +1,4 @@
+import { TableScroll } from './TableScroll';
 import React, { useState } from 'react';
 import {
   Search,
@@ -66,37 +67,37 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
     switch (type) {
       case 'skip':
         return (
-          <span className="inline-flex items-center px-3 py-1 bg-[#E8F0FE] text-[#1D61E8] border border-[#C2D7FF] rounded-full text-[12px] font-medium">
+          <span className="inline-flex whitespace-nowrap items-center px-2.5 py-1 bg-[#E8F0FE] text-[#1D61E8] border border-[#C2D7FF] rounded-full text-[12px] font-medium">
             {eventText}
           </span>
         );
       case 'ai':
         return (
-          <span className="inline-flex items-center px-3 py-1 bg-[#F3E8FF] text-[#9333EA] border border-[#E9D5FF] rounded-full text-[12px] font-medium">
+          <span className="inline-flex whitespace-nowrap items-center px-2.5 py-1 bg-[#F3E8FF] text-[#9333EA] border border-[#E9D5FF] rounded-full text-[12px] font-medium">
             {eventText}
           </span>
         );
       case 'photo':
         return (
-          <span className="inline-flex items-center px-3 py-1 bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] rounded-full text-[12px] font-medium">
+          <span className="inline-flex whitespace-nowrap items-center px-2.5 py-1 bg-[#E0F2FE] text-[#0284C7] border border-[#BAE6FD] rounded-full text-[12px] font-medium">
             {eventText}
           </span>
         );
       case 'permission':
         return (
-          <span className="inline-flex items-center px-3 py-1 bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] rounded-full text-[12px] font-medium">
+          <span className="inline-flex whitespace-nowrap items-center px-2.5 py-1 bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] rounded-full text-[12px] font-medium">
             {eventText}
           </span>
         );
       case 'complete':
         return (
-          <span className="inline-flex items-center px-3 py-1 bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] rounded-full text-[12px] font-medium">
+          <span className="inline-flex whitespace-nowrap items-center px-2.5 py-1 bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] rounded-full text-[12px] font-medium">
             {eventText}
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center px-3 py-1 bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] rounded-full text-[12px] font-medium">
+          <span className="inline-flex whitespace-nowrap items-center px-2.5 py-1 bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] rounded-full text-[12px] font-medium">
             {eventText}
           </span>
         );
@@ -104,18 +105,18 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2 sm:space-y-4">
       {/* ========================================================================= */}
       {/* PAGE HEADER ROW                                                           */}
       {/* ========================================================================= */}
       <div>
-        <span className="text-[13px] font-semibold text-[#1E58E6] tracking-tight">
+        <span className="text-[12px] sm:text-[13px] font-semibold text-[#1E58E6] tracking-tight">
           การตรวจสอบย้อนหลังและความสามารถในการสืบค้น
         </span>
-        <h1 className="text-2xl sm:text-[30px] font-bold text-slate-900 tracking-tight mt-0.5">
+        <h1 className="text-[20px] sm:text-[28px] font-bold text-slate-900 tracking-tight mt-0.5">
           บันทึกตรวจสอบย้อนหลัง
         </h1>
-        <p className="text-[13px] text-slate-500 mt-1">
+        <p className="text-[12px] sm:text-[13px] text-slate-500 mt-1">
           บันทึกผู้ดำเนินการ เวลาตามกำหนด เวลาที่ดำเนินการจริง การบันทึกภาพ การวิเคราะห์ด้วย AI การข้ามรอบ การแก้ไขข้อมูล และการปิดการติดตาม
         </p>
       </div>
@@ -125,7 +126,7 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
       {/* ========================================================================= */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
         {/* Controls Row: Search Input (Left) & Filter Tabs (Right) */}
-        <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Search Input */}
           <div className="relative w-full md:w-80">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -137,7 +138,7 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
                 setCurrentPage(1);
               }}
               placeholder="ค้นหาชื่อ / ผู้ดำเนินการ / เหตุการณ์"
-              className="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all"
+              className="search-input w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all"
             />
             {searchQuery && (
               <button
@@ -153,13 +154,13 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
           </div>
 
           {/* Filter Tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar self-start md:self-auto">
+          <div className="flex w-full md:w-auto items-center gap-1.5 overflow-x-auto max-w-full no-scrollbar self-start md:self-auto">
             <button
               onClick={() => {
                 setActiveTab('all');
                 setCurrentPage(1);
               }}
-              className={`px-4 py-2 rounded-xl text-[13px] font-semibold transition-all cursor-pointer ${
+              className={`shrink-0 whitespace-nowrap px-3 py-2 rounded-lg text-[12px] sm:text-[13px] font-semibold transition-all cursor-pointer ${
                 activeTab === 'all'
                   ? 'bg-[#1E58E6] text-white shadow-xs'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -172,7 +173,7 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
                 setActiveTab('schedule');
                 setCurrentPage(1);
               }}
-              className={`px-4 py-2 rounded-xl text-[13px] font-semibold transition-all cursor-pointer ${
+              className={`shrink-0 whitespace-nowrap px-3 py-2 rounded-lg text-[12px] sm:text-[13px] font-semibold transition-all cursor-pointer ${
                 activeTab === 'schedule'
                   ? 'bg-[#1E58E6] text-white shadow-xs'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -185,7 +186,7 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
                 setActiveTab('ai');
                 setCurrentPage(1);
               }}
-              className={`px-4 py-2 rounded-xl text-[13px] font-semibold transition-all cursor-pointer ${
+              className={`shrink-0 whitespace-nowrap px-3 py-2 rounded-lg text-[12px] sm:text-[13px] font-semibold transition-all cursor-pointer ${
                 activeTab === 'ai'
                   ? 'bg-[#1E58E6] text-white shadow-xs'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -198,7 +199,7 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
                 setActiveTab('permission');
                 setCurrentPage(1);
               }}
-              className={`px-4 py-2 rounded-xl text-[13px] font-semibold transition-all cursor-pointer ${
+              className={`shrink-0 whitespace-nowrap px-3 py-2 rounded-lg text-[12px] sm:text-[13px] font-semibold transition-all cursor-pointer ${
                 activeTab === 'permission'
                   ? 'bg-[#1E58E6] text-white shadow-xs'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
@@ -210,18 +211,18 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
         </div>
 
         {/* Data Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[700px]">
+        <TableScroll tabIndex={0} role="region" aria-label="ตารางข้อมูล เลื่อนแนวนอนเพื่อดูคอลัมน์เพิ่มเติม" className="overflow-x-auto">
+          <table className="responsive-table w-full text-left border-collapse min-w-[820px]">
             <thead>
               <tr className="border-b border-slate-100 bg-slate-50/60 text-[12px] font-semibold text-slate-500 uppercase tracking-wide">
-                <th className="py-3.5 px-5 w-44">วันและเวลา</th>
-                <th className="py-3.5 px-5 w-60">ผู้ดำเนินการ</th>
-                <th className="py-3.5 px-5 w-64">เหตุการณ์</th>
+                <th className="py-3.5 px-5 w-32">วันและเวลา</th>
+                <th className="py-3.5 px-5 w-36">ผู้ดำเนินการ</th>
+                <th className="py-3.5 px-5 w-48">เหตุการณ์</th>
                 <th className="py-3.5 px-5">เป้าหมาย / ผลลัพธ์</th>
                 <th className="py-3.5 px-5 text-right w-36"></th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-[14px]">
+            <tbody className="divide-y divide-slate-100">
               {filteredLogs.length > 0 ? (
                 filteredLogs.map((log) => (
                   <tr
@@ -233,7 +234,7 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
                       <div className="font-bold text-slate-900 leading-snug">
                         {log.time}
                       </div>
-                      <div className="text-[12px] text-slate-400 font-normal mt-0.5">
+                      <div className="table-text-secondary text-slate-400 font-normal mt-0.5">
                         {log.date}
                       </div>
                     </td>
@@ -257,7 +258,7 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
                     <td className="py-4 px-5 align-middle text-right">
                       <button
                         onClick={() => setSelectedAudit(log)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-lg text-[12px] font-medium transition-all active:scale-95 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-lg table-text-secondary font-medium transition-all active:scale-95 cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5 text-slate-500" />
                         <span>ดูรายละเอียด</span>
@@ -267,17 +268,17 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={5} className="py-12 text-center text-slate-400 text-[14px]">
+                  <td colSpan={5} className="py-12 text-center text-slate-400 table-text-main">
                     ไม่พบข้อมูลบันทึกตรวจสอบย้อนหลังตามเงื่อนไขที่กำหนด
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
 
         {/* Pagination Bar */}
-        <div className="p-4 bg-slate-50/50 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[13px] text-slate-500">
+        <div className="p-4 bg-slate-50/50 border-t border-slate-100 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 text-[12px] sm:text-[13px] text-slate-500">
           <div>
             {logs.error ? logs.error : `หน้า ${currentPage} / ${totalPages} · ทั้งหมด ${logs.data?.total ?? 0} รายการ`}
           </div>
@@ -286,7 +287,7 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
             <button
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1 border border-slate-200 rounded-lg bg-white disabled:opacity-50 text-slate-600 hover:bg-slate-100 transition-colors text-[13px]"
+              className="px-3 py-1 border border-slate-200 rounded-lg bg-white disabled:opacity-50 text-slate-600 hover:bg-slate-100 transition-colors text-[12px] sm:text-[13px]"
             >
               Previous
             </button>
@@ -294,7 +295,7 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
             <button
               disabled={currentPage >= totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="px-3 py-1 border border-slate-200 rounded-lg bg-white disabled:opacity-50 text-slate-600 hover:bg-slate-100 transition-colors text-[13px]"
+              className="px-3 py-1 border border-slate-200 rounded-lg bg-white disabled:opacity-50 text-slate-600 hover:bg-slate-100 transition-colors text-[12px] sm:text-[13px]"
             >
               Next
             </button>
@@ -305,7 +306,7 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
       {/* ========================================================================= */}
       {/* BOTTOM DISCLAIMER BANNER                                                  */}
       {/* ========================================================================= */}
-      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 flex items-center gap-4 text-blue-950">
+      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-3 sm:p-4 flex items-start sm:items-center gap-3 text-blue-950">
         <svg width="44" height="44" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
           <path
             d="M22.75 11.375L32.2292 15.1074V22.0391C32.2292 28.4375 28.2006 33.1297 22.75 35.6891C17.2995 33.1297 13.2709 28.4375 13.2709 22.0391V15.1074L22.75 11.375Z"
@@ -322,7 +323,7 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
             strokeLinejoin="round"
           />
         </svg>
-        <div className="text-[14px]">
+        <div className="text-[12px] sm:text-[14px]">
           <div className="font-bold text-blue-900">
             AI เป็นเครื่องมือสนับสนุนการตรวจสอบภาพ
           </div>
@@ -337,14 +338,14 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
       {/* ========================================================================= */}
       {selectedAudit && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full p-6 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+          <div className="modal-panel bg-white rounded-2xl border border-slate-200 shadow-xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 space-y-3 sm:space-y-5 animate-in fade-in zoom-in-95 duration-150">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
                 <span className="text-[11px] font-bold text-blue-600 uppercase tracking-wider">
                   Audit Log Detail · {selectedAudit.id}
                 </span>
-                <h3 className="text-lg font-bold text-slate-900 mt-0.5">
+                <h3 className="text-[14px] sm:text-lg font-bold text-slate-900 mt-0.5">
                   รายละเอียดการตรวจสอบย้อนหลัง
                 </h3>
               </div>
@@ -357,8 +358,8 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
             </div>
 
             {/* Modal Body */}
-            <div className="space-y-4 text-[13px]">
-              <div className="grid grid-cols-2 gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+            <div className="space-y-2 sm:space-y-4 text-[12px] sm:text-[13px]">
+              <div className="grid grid-cols-2 gap-2 sm:gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
                 <div>
                   <span className="text-slate-400 block text-[11px] font-semibold">วันและเวลา</span>
                   <span className="font-bold text-slate-800">{selectedAudit.date} {selectedAudit.time}</span>
@@ -399,10 +400,10 @@ export const AuditLog: React.FC<AuditLogProps> = () => {
             </div>
 
             {/* Modal Footer */}
-            <div className="pt-3 border-t border-slate-100 flex items-center justify-end">
+            <div className="modal-actions pt-3 border-t border-slate-100 flex items-center justify-end">
               <button
                 onClick={() => setSelectedAudit(null)}
-                className="px-5 py-2 bg-[#1E58E6] hover:bg-blue-700 text-white rounded-xl font-medium shadow-xs text-[13px] cursor-pointer"
+                className="px-5 py-2 bg-[#1E58E6] hover:bg-blue-700 text-white rounded-xl font-medium shadow-xs text-[12px] sm:text-[13px] cursor-pointer"
               >
                 ปิดหน้าต่าง
               </button>

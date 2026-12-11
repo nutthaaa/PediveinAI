@@ -36,7 +36,7 @@ const ConditionCard: React.FC<{
   const findingColor = (review ? review.finding === 'observation_found' : view.flagged) ? '#DC2626' : '#10B981';
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-2xs space-y-5">
+    <div className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-6 shadow-2xs space-y-3 sm:space-y-5">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <div
@@ -48,7 +48,7 @@ const ConditionCard: React.FC<{
             <span className="text-[11px] font-bold uppercase tracking-wider block" style={{ color: accent }}>
               {conditionName[view.condition].toUpperCase()}
             </span>
-            <h3 className="text-lg font-extrabold text-slate-900 leading-snug">{conditionThai[view.condition]}</h3>
+            <h3 className="text-[14px] sm:text-lg font-extrabold text-slate-900 leading-snug">{conditionThai[view.condition]}</h3>
           </div>
         </div>
 
@@ -73,7 +73,7 @@ const ConditionCard: React.FC<{
       </div>
 
       <div className="space-y-1">
-        <h4 className="text-base font-extrabold" style={{ color: findingColor }}>
+        <h4 className="text-[12px] sm:text-base font-extrabold" style={{ color: findingColor }}>
           {review
             ? review.finding === 'observation_found'
               ? 'ยืนยันว่าพบข้อสังเกตจากภาพ'
@@ -82,7 +82,7 @@ const ConditionCard: React.FC<{
               ? 'AI พบข้อสังเกตจากภาพ'
               : 'AI ไม่พบข้อสังเกตของภาวะนี้'}
         </h4>
-        <p className="text-[13px] text-slate-500 font-medium">
+        <p className="text-[12px] sm:text-[13px] text-slate-500 font-medium">
           {view.flagged
             ? `โมเดลจัดภาพนี้เป็น ${conditionName[view.condition]} และคาดการณ์ Grade ${view.ai_grade} (ผลทดลอง ต้องได้รับการยืนยัน)`
             : `ความน่าจะเป็นของ ${conditionName[view.condition]} ต่ำกว่าอีกภาวะหนึ่ง`}
@@ -90,29 +90,29 @@ const ConditionCard: React.FC<{
         </p>
       </div>
 
-      <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-left">
+      <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4 text-left">
         <div className="space-y-0.5">
           <span className="text-[11px] text-slate-400 font-medium block">Grade</span>
-          <div className="text-lg font-extrabold text-[#1E58E6]">{grade !== null ? `Grade ${grade}` : '-'}</div>
+          <div className="text-[14px] sm:text-lg font-extrabold text-[#1E58E6]">{grade !== null ? `Grade ${grade}` : '-'}</div>
           <span className="text-[11px] text-slate-400 block">
             {review ? `ยืนยันโดย ${review.reviewer?.full_name ?? '-'}` : view.flagged ? 'AI คาดการณ์ · รอยืนยัน' : 'รอยืนยัน'}
           </span>
         </div>
         <div className="space-y-0.5">
           <span className="text-[11px] text-slate-400 font-medium block">ระดับความเสี่ยง</span>
-          <div className="text-lg font-extrabold" style={{ color: grade !== null ? RISK_COLORS[grade] : '#94A3B8' }}>
+          <div className="text-[14px] sm:text-lg font-extrabold" style={{ color: grade !== null ? RISK_COLORS[grade] : '#94A3B8' }}>
             {grade !== null ? riskByGrade[grade] : '-'}
           </div>
           <span className="text-[11px] text-slate-400 block">{review ? 'ข้อมูลจากผลที่ได้รับการยืนยัน' : 'ยังไม่ได้รับการยืนยัน'}</span>
         </div>
         <div className="space-y-0.5">
           <span className="text-[11px] text-slate-400 font-medium block">ความน่าจะเป็นจาก AI</span>
-          <div className="text-lg font-extrabold text-[#1E58E6]">{pct(view.probability)}</div>
+          <div className="text-[14px] sm:text-lg font-extrabold text-[#1E58E6]">{pct(view.probability)}</div>
           <span className="text-[11px] text-slate-400 block">ค่าความมั่นใจของ AI</span>
         </div>
         <div className="space-y-0.5">
           <span className="text-[11px] text-slate-400 font-medium block">ระยะเวลาประมวลผล</span>
-          <div className="text-lg font-extrabold text-[#1E58E6]">
+          <div className="text-[14px] sm:text-lg font-extrabold text-[#1E58E6]">
             {analysis.processing_ms ? `${(analysis.processing_ms / 1000).toFixed(1)} วินาที` : '-'}
           </div>
           <span className="text-[11px] text-slate-400 block">ระยะเวลาประมวลผล AI</span>
@@ -145,13 +145,13 @@ const ConditionCard: React.FC<{
         </div>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
         <span className="text-[12.5px] text-slate-500 font-medium">
           {review ? `ทบทวนเมื่อ ${fmtDateTime(review.updated_at)}` : 'กรุณาทบทวน/ตรวจสอบผลการวิเคราะห์'}
         </span>
         {review ? (
           <div className="flex items-center gap-2 shrink-0">
-            <span className="bg-[#10B981] text-white font-bold text-[13px] px-4 py-2.5 rounded-xl shadow-xs inline-flex items-center gap-1.5">
+            <span className="bg-[#10B981] text-white font-bold text-[12px] sm:text-[13px] px-4 py-2.5 rounded-xl shadow-xs inline-flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
               <span>ทบทวนผลสำเร็จ</span>
             </span>
@@ -166,7 +166,7 @@ const ConditionCard: React.FC<{
         ) : (
           <button
             onClick={onReview}
-            className="bg-[#1E58E6] hover:bg-blue-700 text-white font-bold text-[13px] px-5 py-2.5 rounded-xl transition-all shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
+            className="bg-[#1E58E6] hover:bg-blue-700 text-white font-bold text-[12px] sm:text-[13px] px-5 py-2.5 rounded-xl transition-all shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
           >
             <span>ทบทวนผล {conditionName[view.condition]}</span>
             <ChevronRight className="w-4 h-4" />
@@ -185,17 +185,17 @@ export const InspectionResult: React.FC<InspectionResultProps> = ({ analysis: in
   const allReviewed = analysis.review_status === 'reviewed';
 
   return (
-    <div className="space-y-6 animate-fadeIn pb-12">
+    <div className="space-y-2 sm:space-y-4 animate-fadeIn pb-12">
       <div>
         <button
           onClick={onBack}
-          className="text-[#1E58E6] font-semibold text-[13.5px] hover:underline inline-flex items-center gap-1.5 cursor-pointer mb-2 transition-colors"
+          className="text-[#1E58E6] font-semibold text-[12px] sm:text-[13.5px] hover:underline inline-flex items-center gap-1.5 cursor-pointer mb-2 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>กลับ</span>
         </button>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">ผลการวิเคราะห์ภาพ IV Site ด้วย AI</h1>
-        <p className="text-slate-500 text-[13px] font-medium mt-1">
+        <p className="text-slate-500 text-[12px] sm:text-[13px] font-medium mt-1">
           {analysis.patient.full_name} · {analysis.site.label} {analysis.site.location}
           {analysis.round ? ` · รอบตรวจ ${analysis.round.round_no}` : ''} · บันทึกภาพเวลา {fmtTime(analysis.created_at)}
           {analysis.processing_ms ? ` · ประมวลผลเสร็จภายใน ${(analysis.processing_ms / 1000).toFixed(1)} วินาที` : ''}
@@ -208,14 +208,14 @@ export const InspectionResult: React.FC<InspectionResultProps> = ({ analysis: in
         ที่ AI คาดการณ์มีความแม่นยำจำกัด บุคลากรทางการแพทย์ต้องตรวจผู้ป่วยและยืนยันผลทุกครั้ง
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs space-y-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-4">
+        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-2xs space-y-3 sm:space-y-5">
           <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
             <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#1E58E6] flex items-center justify-center shrink-0">
               <ImageIcon className="w-5 h-5 stroke-[2]" />
             </div>
             <div>
-              <h3 className="font-extrabold text-slate-900 text-[15px]">ภาพสำหรับเปรียบเทียบ</h3>
+              <h3 className="font-extrabold text-slate-900 text-[12px] sm:text-[15px]">ภาพสำหรับเปรียบเทียบ</h3>
               <p className="text-[12px] text-slate-400 font-medium">คลิกภาพเพื่อเปิดขนาดเต็ม</p>
             </div>
           </div>
@@ -237,13 +237,13 @@ export const InspectionResult: React.FC<InspectionResultProps> = ({ analysis: in
                   <div className="w-full h-full flex items-center justify-center text-[12px] text-slate-400">ไม่มีภาพ</div>
                 )}
               </div>
-              <div className="font-bold text-slate-900 text-[13px]">{img.title}</div>
+              <div className="font-bold text-slate-900 text-[12px] sm:text-[13px]">{img.title}</div>
               <div className="text-[12px] text-slate-400 font-medium">{fmtDateTime(img.at)}</div>
             </div>
           ))}
         </div>
 
-        <div className="lg:col-span-8 space-y-6">
+        <div className="lg:col-span-8 space-y-2 sm:space-y-4">
           {(['infiltration', 'phlebitis'] as const).map((condition) => (
             <ConditionCard
               key={condition}
@@ -255,13 +255,13 @@ export const InspectionResult: React.FC<InspectionResultProps> = ({ analysis: in
         </div>
       </div>
 
-      <div className="bg-white border border-amber-200 rounded-2xl p-5 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="bg-white border border-amber-200 rounded-2xl p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
             <AlertTriangle className="w-5 h-5 stroke-[2]" />
           </div>
           <div>
-            <h4 className="font-extrabold text-slate-900 text-[14px]">บุคลากรทางการแพทย์ผู้รับผิดชอบต้องทบทวนและยืนยัน</h4>
+            <h4 className="font-extrabold text-slate-900 text-[12px] sm:text-[14px]">บุคลากรทางการแพทย์ผู้รับผิดชอบต้องทบทวนและยืนยัน</h4>
             <p className="text-[12.5px] text-slate-500 font-medium mt-0.5">
               {assignedName ? `มอบหมายให้ ${assignedName} ทบทวนแล้ว · ` : ''}
               ผลจาก AI เป็นข้อมูลสนับสนุน มิใช่การวินิจฉัย
@@ -272,7 +272,7 @@ export const InspectionResult: React.FC<InspectionResultProps> = ({ analysis: in
           {!allReviewed && (
             <button
               onClick={() => setShowAssign(true)}
-              className="flex-1 sm:flex-initial px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-[13px] rounded-xl shadow-2xs inline-flex items-center justify-center gap-2 cursor-pointer"
+              className="flex-1 sm:flex-initial px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-[12px] sm:text-[13px] rounded-xl shadow-2xs inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <Bell className="w-4 h-4 text-slate-500" />
               <span>มอบหมายผู้ทบทวน</span>
@@ -280,7 +280,7 @@ export const InspectionResult: React.FC<InspectionResultProps> = ({ analysis: in
           )}
           <button
             onClick={onDone}
-            className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-[13px] shadow-xs transition-all inline-flex items-center justify-center gap-2 cursor-pointer bg-[#1E58E6] hover:bg-blue-700 text-white active:scale-95"
+            className="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl font-bold text-[12px] sm:text-[13px] shadow-xs transition-all inline-flex items-center justify-center gap-2 cursor-pointer bg-[#1E58E6] hover:bg-blue-700 text-white active:scale-95"
           >
             <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
             <span>{allReviewed ? 'เสร็จสิ้น' : 'บันทึกและทบทวนภายหลัง'}</span>
@@ -288,9 +288,9 @@ export const InspectionResult: React.FC<InspectionResultProps> = ({ analysis: in
         </div>
       </div>
 
-      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 flex items-center gap-4 text-blue-950">
+      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-3 sm:p-4 flex items-start sm:items-center gap-3 text-blue-950">
         <ShieldCheck className="w-8 h-8 text-[#1E58E6] shrink-0" />
-        <div className="text-[14px]">
+        <div className="text-[12px] sm:text-[14px]">
           <div className="font-bold text-blue-900">AI เป็นเครื่องมือสนับสนุนการตรวจสอบภาพ</div>
           <p className="text-blue-700 mt-0.5 text-[12px]">ผล AI ไม่ใช่การวินิจฉัย และทุกการบันทึกต้องได้รับการยืนยันโดยเจ้าหน้าที่</p>
         </div>

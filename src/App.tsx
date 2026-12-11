@@ -83,10 +83,10 @@ export default function App() {
     /* Main Layout Container: Full Screen Auto Flex Layout */
     <div className="min-h-screen w-full flex flex-col lg:flex-row bg-[#08192E] font-sans antialiased text-slate-800 selection:bg-blue-600 selection:text-white">
       {/* ========================================================================= */}
-      {/* LEFT PANEL: Auto Layout Flex Column (50% Width on Desktop)               */}
+      {/* LEFT PANEL: 60% width on desktop screens. */}
       {/* ========================================================================= */}
       <div
-        className="relative flex-1 lg:w-1/2 w-full min-h-screen text-white p-6 sm:p-10 lg:p-14 xl:p-16 flex flex-col justify-between overflow-hidden bg-cover bg-center bg-no-repeat"
+        className="relative hidden lg:flex w-full lg:w-3/5 shrink-0 min-h-screen text-white p-6 sm:p-10 lg:p-14 xl:p-16 flex-col justify-between overflow-hidden bg-cover bg-center bg-no-repeat"
         style={{
           backgroundImage: `linear-gradient(to bottom, rgba(6, 20, 39, 0.35) 0%, rgba(6, 20, 39, 0.55) 100%), url(${bgHospital})`
         }}
@@ -101,7 +101,7 @@ export default function App() {
           {/* Title & Subtitle Stack */}
           <div className="space-y-3">
             <h1
-              className="text-[48px] font-[600] text-white tracking-[-0.96px] leading-[48px] align-middle mb-4"
+              className="text-[32px] sm:text-[48px] font-[600] text-white tracking-[-0.96px] leading-tight sm:leading-[48px] align-middle mb-4"
               style={{ fontFamily: "'Noto Sans', 'Noto Sans Thai', sans-serif" }}
             >
               PediVeinCare AI
@@ -164,58 +164,76 @@ export default function App() {
       </div>
 
       {/* ========================================================================= */}
-      {/* RIGHT PANEL: Auto Layout Flex Center Container (50% Width on Desktop)    */}
+      {/* RIGHT PANEL: Keep the login form readable at narrower desktop widths. */}
       {/* ========================================================================= */}
-      <div className="flex-1 lg:w-1/2 w-full min-h-screen bg-[#F8FAFC] flex flex-col justify-center items-center p-6 sm:p-10 lg:p-14">
-        {/* Floating Login Card: Auto Flexible Sizing & Auto Margins */}
-        <div className="w-full max-w-[480px] my-auto bg-white rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.06)] border border-slate-100/80 p-8 sm:p-10 flex flex-col justify-between transition-all duration-300">
+      <div
+        className="login-panel relative w-full lg:w-2/5 min-w-0 min-h-dvh flex flex-col justify-start lg:justify-center items-center px-5 py-6 sm:px-8 sm:py-8 lg:p-6"
+        style={{ '--login-background': `url(${bgHospital})` } as React.CSSProperties}
+      >
+        <div className="w-full shrink-0 lg:hidden">
+          <BDMSLogo />
+        </div>
+        <div className="login-content w-full flex-1 flex flex-col items-center justify-center py-8 sm:py-10 lg:flex-none lg:py-0">
+        <div className="w-full max-w-[440px] mb-5 sm:mb-6 lg:hidden">
+          <div className="space-y-2">
+            <h1 className="text-[28px] sm:text-[36px] font-[600] text-white tracking-tight leading-tight">PediVeinCare AI</h1>
+            <p className="text-[12px] sm:text-[14px] font-medium text-[#99ABDD] leading-relaxed">ระบบติดตาม IV Site สำหรับผู้ป่วยเด็กตลอด 96 ชั่วโมง ตรวจทุก 2 ชั่วโมง</p>
+          </div>
+        </div>
+        {/* Login Card */}
+        <div className="w-full max-w-[440px] bg-white rounded-3xl shadow-[0_24px_70px_rgba(0,0,0,0.2)] lg:shadow-[0_20px_50px_rgba(0,0,0,0.06)] border border-white/80 p-6 sm:p-8 flex flex-col">
           {/* Standard Login Form Layout */}
-          <div className="flex flex-col h-full justify-between space-y-8">
+          <div className="flex flex-col space-y-6">
             {/* Card Header Stack */}
             <div className="space-y-1">
               <span className="text-[#1D61E7] text-[12px] font-bold tracking-wide block">
                 เข้าสู่ระบบสำหรับบุคลากร
               </span>
-              <h2 className="text-[28px] sm:text-[32px] font-extrabold text-[#0F172A] tracking-tight">
-                เข้าสู่ระบบ PediVeinCare AI
+              <h2 className="text-[24px] sm:text-[28px] leading-tight font-extrabold text-[#0F172A] tracking-tight">
+                เข้าสู่ระบบ
               </h2>
-              <p className="text-slate-400 text-[16px] pt-1">
+              <p className="text-slate-500 text-[13px] leading-relaxed pt-1">
                 ใช้บัญชีโรงพยาบาลสำหรับแผนกเด็ก
               </p>
             </div>
 
             {/* Input Form Stack: Label & Input 18px */}
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-4">
               {/* Field 1 */}
               <div className="space-y-2">
-                <label className="block text-[18px] font-bold text-slate-700">
+                <label className="block text-[14px] font-semibold text-slate-700">
                   อีเมลหรือรหัสพนักงาน
                 </label>
                 <input
                   type="text"
+                  autoComplete="username"
+                  aria-label="อีเมลหรือรหัสพนักงาน"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="ระบุอีเมลหรือรหัสพนักงาน"
-                  className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-800 text-[18px] placeholder:text-slate-400 placeholder:text-[18px] focus:outline-none focus:border-[#1D61E7] focus:ring-2 focus:ring-[#1D61E7]/20 transition-all"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-800 text-[16px] placeholder:text-slate-400 placeholder:text-[14px] focus:outline-none focus:border-[#1D61E7] focus:ring-2 focus:ring-[#1D61E7]/20 transition-all"
                 />
               </div>
 
               {/* Field 2 */}
               <div className="space-y-2">
-                <label className="block text-[18px] font-bold text-slate-700">
+                <label className="block text-[14px] font-semibold text-slate-700">
                   รหัสผ่าน
                 </label>
                 <div className="relative flex items-center">
                   <input
                     type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    aria-label="รหัสผ่าน"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="ระบุรหัสผ่าน"
-                    className="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-200 bg-white text-slate-800 text-[18px] placeholder:text-slate-400 placeholder:text-[18px] focus:outline-none focus:border-[#1D61E7] focus:ring-2 focus:ring-[#1D61E7]/20 transition-all"
+                    className="w-full pl-4 pr-11 py-3 rounded-xl border border-slate-200 bg-white text-slate-800 text-[16px] placeholder:text-slate-400 placeholder:text-[14px] focus:outline-none focus:border-[#1D61E7] focus:ring-2 focus:ring-[#1D61E7]/20 transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
                     className="absolute right-3.5 text-slate-400 hover:text-slate-600 focus:outline-none p-1"
                   >
                     {showPassword ? (
@@ -228,7 +246,7 @@ export default function App() {
               </div>
 
               {/* Options Row: 18px / 16px */}
-              <div className="flex items-center justify-between pt-1 text-[16px]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-[12px]">
                 <label className="flex items-center gap-2 cursor-pointer select-none text-slate-700 font-medium">
                   <input
                     type="checkbox"
@@ -236,7 +254,7 @@ export default function App() {
                     onChange={(e) => setRememberMe(e.target.checked)}
                     className="w-4 h-4 rounded border-slate-300 text-[#1D61E7] focus:ring-[#1D61E7] cursor-pointer"
                   />
-                  <span className="text-[16px]">จดจำการเข้าสู่ระบบ</span>
+                  <span className="text-[12px] sm:text-[13px]">จดจำการเข้าสู่ระบบ</span>
                 </label>
 
                 <a
@@ -245,7 +263,7 @@ export default function App() {
                     e.preventDefault();
                     alert('กรุณาติดต่อแผนก IT Helpdesk ของโรงพยาบาลเพื่อรีเซ็ตรหัสผ่าน');
                   }}
-                  className="text-[#1D61E7] font-semibold text-[16px] hover:underline"
+                  className="text-[#1D61E7] font-semibold text-[12px] sm:text-[13px] hover:underline"
                 >
                   ลืมรหัสผ่าน?
                 </a>
@@ -261,7 +279,7 @@ export default function App() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full mt-2 py-3.5 px-6 rounded-xl bg-[#155BE5] hover:bg-[#124EC6] active:bg-[#0F42A9] text-white font-bold text-[18px] shadow-md shadow-[#155BE5]/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75"
+                className="w-full mt-2 py-3.5 px-6 rounded-xl bg-[#155BE5] hover:bg-[#124EC6] active:bg-[#0F42A9] text-white font-bold text-[14px] shadow-md shadow-[#155BE5]/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75"
               >
                 {isLoading ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
@@ -275,11 +293,12 @@ export default function App() {
             </form>
 
             {/* Card Footer: 14px */}
-            <div className="pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[12px] text-slate-400 font-medium">
-              <Lock className="w-3.5 h-3.5 text-slate-400" />
+            <div className="pt-4 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[10px] sm:text-[11px] leading-relaxed text-center text-slate-400 font-medium">
+              <Lock className="w-3.5 h-3.5 shrink-0 text-slate-400" />
               <span>Protected by BDMS IT Security Operations Team</span>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </div>

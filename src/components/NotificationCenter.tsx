@@ -66,9 +66,9 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
   const systemCount = notificationItems.filter((i) => i.tab === 'system').length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2 sm:space-y-4">
       {/* Top Section Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4">
         <div>
           <span className="text-[12px] font-bold text-blue-600 tracking-wide uppercase">
             ศูนย์การแจ้งเตือน
@@ -76,14 +76,14 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           <h1 className="text-2xl sm:text-[28px] font-bold text-slate-900 tracking-tight mt-0.5">
             การแจ้งเตือนและรายการที่ต้องรับทราบ
           </h1>
-          <p className="text-slate-500 text-[13px] mt-1">
+          <p className="text-slate-500 text-[12px] sm:text-[13px] mt-1">
             แยกตามกำหนดตรวจ ผลการวิเคราะห์ด้วย AI และสถานะระบบ เพื่อให้ระดับความเร่งด่วนชัดเจน
           </p>
         </div>
 
         <button
           onClick={markAllRead}
-          className="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-xl font-medium text-[13px] shadow-2xs flex items-center gap-2 transition-all active:scale-95 shrink-0 self-start sm:self-auto cursor-pointer"
+          className="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 rounded-xl font-medium text-[12px] sm:text-[13px] shadow-2xs flex items-center gap-2 transition-all active:scale-95 shrink-0 self-start sm:self-auto cursor-pointer"
         >
           <CheckCircle2 className="w-4 h-4 text-slate-600" />
           <span>รับทราบทั้งหมด</span>
@@ -93,18 +93,18 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
       {/* Main Content White Container */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
         {/* Navigation Tabs Header */}
-        <div className="p-3 border-b border-slate-100 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div className="p-2 sm:p-3 border-b border-slate-100 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
           <button
             onClick={() => setActiveTab('due')}
-            className={`px-4 py-2 rounded-xl text-[13px] flex items-center gap-2 transition-all cursor-pointer ${
+            className={`min-w-0 shrink-0 px-2.5 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-[13px] inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap leading-snug text-center transition-all cursor-pointer ${
               activeTab === 'due'
                 ? 'bg-[#1E58E6] text-white font-semibold shadow-xs'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium'
             }`}
           >
-            <span>กำหนดตรวจ</span>
+            <span className="whitespace-nowrap">กำหนดตรวจ</span>
             <span
-              className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full leading-none ${
+              className={`shrink-0 min-w-5 text-[11px] font-bold px-1.5 py-0.5 rounded-full leading-none ${
                 activeTab === 'due'
                   ? 'bg-white text-[#1E58E6]'
                   : 'bg-slate-200/80 text-slate-600'
@@ -116,7 +116,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
 
           <button
             onClick={() => setActiveTab('ai')}
-            className={`px-4 py-2 rounded-xl text-[13px] flex items-center gap-2 transition-all cursor-pointer ${
+            className={`min-w-0 shrink-0 px-2.5 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-[13px] inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap leading-snug text-center transition-all cursor-pointer ${
               activeTab === 'ai'
                 ? 'bg-[#1E58E6] text-white font-semibold shadow-xs'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium'
@@ -124,7 +124,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           >
             <span>ผล AI รอการทบทวน</span>
             <span
-              className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full leading-none ${
+              className={`shrink-0 min-w-5 text-[11px] font-bold px-1.5 py-0.5 rounded-full leading-none ${
                 activeTab === 'ai'
                   ? 'bg-white text-[#1E58E6]'
                   : 'bg-slate-200/80 text-slate-600'
@@ -136,15 +136,15 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
 
           <button
             onClick={() => setActiveTab('system')}
-            className={`px-4 py-2 rounded-xl text-[13px] flex items-center gap-2 transition-all cursor-pointer ${
+            className={`min-w-0 shrink-0 px-2.5 sm:px-4 py-2.5 rounded-xl text-[11px] sm:text-[13px] inline-flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap leading-snug text-center transition-all cursor-pointer ${
               activeTab === 'system'
                 ? 'bg-[#1E58E6] text-white font-semibold shadow-xs'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium'
             }`}
           >
-            <span>ระบบและ HIS</span>
+            <span className="whitespace-nowrap">ระบบและ HIS</span>
             <span
-              className={`text-[11px] font-bold px-1.5 py-0.5 rounded-full leading-none ${
+              className={`shrink-0 min-w-5 text-[11px] font-bold px-1.5 py-0.5 rounded-full leading-none ${
                 activeTab === 'system'
                   ? 'bg-white text-[#1E58E6]'
                   : 'bg-slate-200/80 text-slate-600'
@@ -164,7 +164,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
             return (
               <div
                 key={item.id}
-                className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
+                className={`p-5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4 transition-colors ${
                   isRead ? 'bg-slate-50/40 opacity-75' : 'hover:bg-slate-50/60'
                 }`}
               >
@@ -178,7 +178,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-[15px] font-bold text-slate-900 leading-snug">
+                      <h3 className="text-[12px] sm:text-[15px] font-bold text-slate-900 leading-snug">
                         {item.title}
                       </h3>
                       {item.isNew && !isRead && (
@@ -224,7 +224,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
           })}
 
           {filteredNotifications.length === 0 && (
-            <div className="p-12 text-center text-slate-400 text-[14px]">
+            <div className="p-12 text-center text-slate-400 text-[12px] sm:text-[14px]">
               ไม่มีการแจ้งเตือนในหมวดหมู่นี้
             </div>
           )}
@@ -232,7 +232,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
       </div>
 
       {/* Bottom Disclaimer Banner */}
-      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 flex items-center gap-4 text-blue-950 mt-6">
+      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-3 sm:p-4 flex items-start sm:items-center gap-3 text-blue-950">
         <svg
           width="64"
           height="64"
@@ -256,7 +256,7 @@ export const NotificationCenter: React.FC<NotificationCenterProps> = ({
             strokeLinejoin="round"
           />
         </svg>
-        <div className="text-[14px]">
+        <div className="text-[12px] sm:text-[14px]">
           <div className="font-bold text-blue-900">
             AI เป็นเครื่องมือสนับสนุนการตรวจสอบภาพ
           </div>

@@ -58,6 +58,7 @@ interface DashboardProps {
 
 export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
   const [activeNav, setActiveNav] = useState('overview');
+  const [openedFromOverview, setOpenedFromOverview] = useState(false);
   const [tableFilter, setTableFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -108,6 +109,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
 
   // Remember the list page the user came from (not the patient/inspection screens themselves).
   const rememberReturnNav = () => {
+    if (activeNav === 'overview') setOpenedFromOverview(true);
     if (!['patient_detail', 'single_patient', 'start_monitoring'].includes(activeNav)) setPatientReturnNav(activeNav);
   };
 
@@ -191,7 +193,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
   });
 
   return (
-    <div className="h-screen w-full bg-[#F3F5F9] font-sans antialiased flex text-slate-800 overflow-hidden">
+    <div className="h-dvh w-full bg-[#F3F5F9] font-sans antialiased flex text-slate-800 overflow-hidden">
       {/* ========================================================================= */}
       {/* LEFT SIDEBAR                                                              */}
       {/* ========================================================================= */}
@@ -201,18 +203,21 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
       <aside
         // Choosing any menu item closes the drawer on small screens.
         onClick={(e) => {
-          if ((e.target as HTMLElement).closest('button')) setSidebarOpen(false);
+          if ((e.target as HTMLElement).closest('button')) {
+            setSidebarOpen(false);
+            setOpenedFromOverview(false);
+          }
         }}
-        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} bg-[#012351] text-white flex flex-col justify-between shrink-0 h-screen border-r border-[#0a3166] shadow-lg overflow-y-auto no-scrollbar`}
+        className={`fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} bg-[#012351] text-white flex flex-col justify-between shrink-0 h-screen border-r border-[#0a3166] shadow-lg overflow-y-auto no-scrollbar [&_button]:cursor-pointer [&_a]:cursor-pointer`}
       >
         <div className="p-4 sm:p-5">
           {/* Logo & Title Header */}
-          <div className="pb-5 border-b border-[#0e3770]/80 flex flex-col items-center gap-2 text-center">
-            <div className="w-full bg-transparent p-2 rounded-xl flex items-center justify-center">
+          <div className="-mx-4 sm:-mx-5 pb-5 border-b border-[#0e3770]/80 flex flex-col items-center gap-2 text-center">
+            <div className="w-full bg-transparent flex items-center justify-center">
               <img
                 src={dashboardHeaderLogo}
                 alt="BANGKOK HOSPITAL"
-                className="h-9 w-auto object-contain max-w-full"
+                className="block w-full h-auto object-contain"
               />
             </div>
             <span className="text-[12px] text-blue-200 font-medium tracking-wide">
@@ -236,7 +241,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
                       : 'text-slate-200 hover:bg-[#063068] hover:text-white'
                       }`}
                   >
-                    <Home className="w-5 h-5 shrink-0 fill-white text-white" />
+                    <Home aria-hidden="true" className="w-5 h-5 shrink-0 text-white" strokeWidth={2} />
                     <span>ภาพรวมการติดตาม</span>
                   </button>
                 </li>
@@ -486,9 +491,9 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
       {/* ========================================================================= */}
       {/* MAIN CONTENT AREA                                                         */}
       {/* ========================================================================= */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto no-scrollbar">
+      <main className="flex-1 flex flex-col min-w-0 overflow-x-hidden overflow-y-auto no-scrollbar">
         {/* TOP BAR / HEADER */}
-        <header className="h-16 bg-white border-b border-slate-200 px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0 sticky top-0 z-30 shadow-xs">
+        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 shrink-0 sticky top-0 z-30 shadow-xs">
           {/* Menu button (small screens) + Breadcrumb Location */}
           <div className="flex items-center gap-2 text-[14px] min-w-0">
             <button
@@ -513,7 +518,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="ค้นหาผู้ป่วย"
-                className="pl-9 pr-3 py-1.5 w-full max-w-[9rem] sm:max-w-none sm:w-60 rounded-lg border border-slate-200 text-[13px] bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all"
+                className="search-input pl-9 pr-3 py-1.5 w-full max-w-[9rem] sm:max-w-none sm:w-60 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 transition-all"
               />
             </div>
 
@@ -550,9 +555,24 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
         </header>
 
         {/* MAIN BODY SCROLL AREA */}
-        <div className="p-3 sm:p-6 pb-14 space-y-6 max-w-[1600px] w-full mx-auto">
+        <div className="app-content min-w-0 px-4 py-4 sm:px-6 lg:px-8 lg:py-6 pb-6 space-y-2 sm:space-y-4 w-full">
+          {openedFromOverview && !['overview', 'patient_detail', 'single_patient'].includes(activeNav) && (
+            <div className="flex items-center justify-between gap-3 mb-3!">
+              <button
+              type="button"
+              onClick={() => {
+                setActiveNav('overview');
+                setOpenedFromOverview(false);
+              }}
+              className="text-[#1E58E6] font-semibold text-[13.5px] hover:underline inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span>ย้อนกลับ</span>
+              </button>
+            </div>
+          )}
           {activeNav === 'guide' ? (
-            <div className="space-y-6">
+            <div className="space-y-2 sm:space-y-4">
               {/* Back link & Title section */}
               <div>
                 <button
@@ -572,7 +592,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
               </div>
 
               {/* Main Grid: Left 8 Cols (Work Procedure), Right 4 Cols (Important Statuses) */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-4">
                 {/* Left 8 Cols: ขั้นตอนการปฏิบัติงาน */}
                 <div className="lg:col-span-8">
                   <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
@@ -741,7 +761,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
               </div>
 
               {/* Bottom Disclaimer Banner */}
-              <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 flex items-center gap-4 text-blue-950 mt-6">
+              <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-3 sm:p-4 flex items-start sm:items-center gap-3 text-blue-950">
                 <svg width="64" height="64" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
                   <path
                     d="M22.75 11.375L32.2292 15.1074V22.0391C32.2292 28.4375 28.2006 33.1297 22.75 35.6891C17.2995 33.1297 13.2709 28.4375 13.2709 22.0391V15.1074L22.75 11.375Z"
@@ -793,6 +813,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
           ) : activeNav === 'patients' ? (
             <PediatricPatients
               onAddFirstIvSite={(patient) => {
+                rememberReturnNav();
                 setSelectedNeedlePatient(patient);
                 setActiveNav('start_monitoring');
               }}
@@ -840,7 +861,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
                 const row = rows.find((r) => String(r.id) === id);
                 if (row) openPatient(selectRow(row));
               }}
-              onNavigate={(nav: string) => setActiveNav(nav)}
+              onNavigate={(nav: string) => {
+                setOpenedFromOverview(nav !== 'overview');
+                setActiveNav(nav);
+              }}
               handleRefresh={handleRefresh}
               isRefreshing={isRefreshing}
               filteredPatients={filteredPatients}

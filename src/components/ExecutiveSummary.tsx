@@ -1,3 +1,6 @@
+import { CardFooterLink } from './CardFooterLink';
+import { TableScroll } from './TableScroll';
+import { InspectionFilter } from './InspectionFilter';
 import React, { useState } from 'react';
 import executiveBannerGraphic from '../assets/executive-banner-graphic.png';
 import {
@@ -98,7 +101,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2 sm:space-y-4">
       {/* ========================================================================= */}
       {/* PAGE HEADER                                                               */}
       {/* ========================================================================= */}
@@ -109,7 +112,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
         <h1 className="text-2xl sm:text-[28px] font-bold text-slate-900 tracking-tight mt-0.5">
           รายงานสรุปภาพรวมทั้งระบบ
         </h1>
-        <p className="text-[13px] text-slate-500 mt-0.5">
+        <p className="text-[12px] sm:text-[13px] text-slate-500 mt-0.5">
           ภาพรวมผลการดำเนินงานรายงานสำหรับผู้บริหาร โดยไม่แสดงข้อมูลที่สามารถระบุตัวผู้ป่วย
         </p>
       </div>
@@ -123,7 +126,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             <Calendar className="w-5 h-5 text-slate-700" />
           </div>
           <div>
-            <div className="text-[14px] font-bold text-slate-900">
+            <div className="text-[12px] sm:text-[14px] font-bold text-slate-900">
               ช่วงข้อมูล: {rangeLabel}
             </div>
             <div className="text-[12px] text-slate-500 font-medium">
@@ -133,40 +136,40 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
         </div>
 
         {/* Filter Buttons & Export */}
-        <div className="flex items-center gap-2 flex-wrap self-start md:self-auto">
-          <div className="bg-slate-100 p-1 rounded-xl flex items-center gap-1">
+        <div className="flex w-full md:w-auto items-center gap-2 flex-wrap self-start md:self-auto">
+          <div className="w-full md:w-auto bg-slate-100 p-1 rounded-xl grid grid-cols-4 items-stretch gap-1">
             <button
               onClick={() => setTimeRange('today')}
-              className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all cursor-pointer ${timeRange === 'today'
-                  ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
+              className={`min-w-0 px-1.5 sm:px-3 py-2 rounded-lg text-[11px] sm:text-[12px] whitespace-nowrap text-center transition-all cursor-pointer ${timeRange === 'today'
+                  ? 'bg-[#1E58E6] text-white shadow-2xs font-bold'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
                 }`}
             >
               วันนี้
             </button>
             <button
               onClick={() => setTimeRange('7d')}
-              className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all cursor-pointer ${timeRange === '7d'
-                  ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
+              className={`min-w-0 px-1.5 sm:px-3 py-2 rounded-lg text-[11px] sm:text-[12px] whitespace-nowrap text-center transition-all cursor-pointer ${timeRange === '7d'
+                  ? 'bg-[#1E58E6] text-white shadow-2xs font-bold'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
                 }`}
             >
               7 วันล่าสุด
             </button>
             <button
               onClick={() => setTimeRange('30d')}
-              className={`px-3.5 py-1.5 rounded-lg text-[12px] font-bold transition-all cursor-pointer ${timeRange === '30d'
-                  ? 'bg-[#1E58E6] text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
+              className={`min-w-0 px-1.5 sm:px-3 py-2 rounded-lg text-[11px] sm:text-[12px] whitespace-nowrap text-center transition-all cursor-pointer ${timeRange === '30d'
+                  ? 'bg-[#1E58E6] text-white shadow-2xs font-bold'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
                 }`}
             >
               30 วันล่าสุด
             </button>
             <button
               onClick={() => setTimeRange('3m')}
-              className={`px-3 py-1.5 rounded-lg text-[12px] font-medium transition-all cursor-pointer ${timeRange === '3m'
-                  ? 'bg-white text-slate-900 shadow-2xs font-bold'
-                  : 'text-slate-600 hover:text-slate-900'
+              className={`min-w-0 px-1.5 sm:px-3 py-2 rounded-lg text-[11px] sm:text-[12px] whitespace-nowrap text-center transition-all cursor-pointer ${timeRange === '3m'
+                  ? 'bg-[#1E58E6] text-white shadow-2xs font-bold'
+                  : 'text-slate-600 hover:text-slate-900 font-medium'
                 }`}
             >
               3 เดือนล่าสุด
@@ -175,7 +178,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
 
           <button
             onClick={() => setIsExportModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-[#1E58E6] hover:bg-blue-700 text-white rounded-xl font-bold text-[13px] shadow-2xs transition-all active:scale-95 cursor-pointer"
+            className="ml-auto flex items-center gap-2 px-4 py-2 bg-[#1E58E6] hover:bg-blue-700 text-white rounded-xl font-bold text-[12px] sm:text-[13px] shadow-2xs transition-all active:scale-95 cursor-pointer"
           >
             <Download className="w-4 h-4" />
             <span>ส่งออกรายงาน</span>
@@ -186,9 +189,9 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
       {/* ========================================================================= */}
       {/* EXECUTIVE BLUE BANNER CARD WITH ILLUSTRATION                             */}
       {/* ========================================================================= */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#011C40] via-[#023373] to-[#0A4B94] p-6 text-white shadow-md">
-        
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#011C40] via-[#023373] to-[#0A4B94] p-4 sm:p-6 text-white shadow-md">
+
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2 max-w-xl">
             <div className="text-[12px] text-blue-200 font-medium">
               ข้อมูล ณ {fmtDateTime(r?.to)} · ตั้งแต่ {fmtDate(r?.from)}
@@ -196,7 +199,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-tight">
               ดำเนินการตรวจตรงตามกำหนด <span className="text-[#38BDF8]">{rate(compliance)}</span>
             </h2>
-            <p className="text-[13px] text-blue-100 font-normal">
+            <p className="text-[12px] sm:text-[13px] text-blue-100 font-normal">
               รอบตรวจหลัก • ตรวจทุก 2 ชั่วโมง • ระยะติดตาม 168 ชั่วโมง
             </p>
 
@@ -231,14 +234,14 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
       {/* ========================================================================= */}
       {/* 3 METRIC SUMMARY CARDS GRID                                               */}
       {/* ========================================================================= */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4">
         {/* Card 1 */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-2xs flex items-center gap-4">
           <div className="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0 text-blue-600">
             <Users className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-2xl font-bold text-slate-900 leading-none">{r?.sites_started ?? 0}</div>
+            <div className="text-[18px] sm:text-2xl font-bold text-slate-900 leading-none">{r?.sites_started ?? 0}</div>
             <div className="text-[12px] text-slate-500 font-medium mt-1">
               IV Site เริ่มติดตามใหม่
             </div>
@@ -252,7 +255,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             <FileSpreadsheet className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-2xl font-bold text-slate-900 leading-none">{r?.analyses_issued ?? 0}</div>
+            <div className="text-[18px] sm:text-2xl font-bold text-slate-900 leading-none">{r?.analyses_issued ?? 0}</div>
             <div className="text-[12px] text-slate-500 font-medium mt-1">
               ภาพที่ AI ออกผล
             </div>
@@ -266,7 +269,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-2xl font-bold text-slate-900 leading-none">{r?.reviews_pending ?? 0}</div>
+            <div className="text-[18px] sm:text-2xl font-bold text-slate-900 leading-none">{r?.reviews_pending ?? 0}</div>
             <div className="text-[12px] text-slate-500 font-medium mt-1">
               ผล AI รอการทบทวน
             </div>
@@ -278,11 +281,11 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
       {/* ========================================================================= */}
       {/* TWO CONDITION CARDS: INFILTRATION vs PHLEBITIS                            */}
       {/* ========================================================================= */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4">
         {/* INFILTRATION CARD */}
         <div
           onClick={() => onNavigate && onNavigate('infiltration')}
-          className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow"
+          className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow"
         >
           <div>
             <div className="flex items-start justify-between">
@@ -338,7 +341,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
               </svg>
 
               <div>
-                <h3 className="text-base font-bold text-slate-900 leading-snug">
+                <h3 className="text-[12px] sm:text-base font-bold text-slate-900 leading-snug">
                   ภาวะสารน้ำรั่วออกนอกหลอดเลือด
                 </h3>
                 <p className="text-[12px] text-slate-500 mt-0.5">
@@ -351,25 +354,25 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             <div className="grid grid-cols-3 gap-2 mt-4">
               <div className="bg-gradient-to-b from-[#0086FF] to-[#005099] text-white rounded-xl p-2.5 text-center shadow-2xs">
                 <div className="text-[11px] opacity-90 font-medium">รายการทั้งหมด</div>
-                <div className="text-xl font-bold">{found.infiltration}</div>
+                <div className="text-[16px] sm:text-xl font-bold">{found.infiltration}</div>
               </div>
               <div className="bg-slate-50 rounded-xl p-2.5 text-center border border-slate-200/80">
                 <div className="text-[11px] text-slate-500 font-medium">
                   อยู่ระหว่างเฝ้าระวัง
                 </div>
-                <div className="text-xl font-bold text-slate-800">{found.infiltration - highRisk('infiltration')}</div>
+                <div className="text-[16px] sm:text-xl font-bold text-slate-800">{found.infiltration - highRisk('infiltration')}</div>
               </div>
               <div className="bg-red-50 rounded-xl p-2.5 text-center border border-red-200">
                 <div className="text-[11px] text-red-600 font-semibold">
                   รอยืนยันเร่งด่วน
                 </div>
-                <div className="text-xl font-bold text-red-600">{highRisk('infiltration')}</div>
+                <div className="text-[16px] sm:text-xl font-bold text-red-600">{highRisk('infiltration')}</div>
               </div>
             </div>
 
             {/* Trend Area Chart */}
             <div className="mt-4 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
-              <div className="flex items-center justify-between text-[13px] mb-1">
+              <div className="flex items-center justify-between text-[12px] sm:text-[13px] mb-1">
                 <span className="font-bold text-slate-800">แนวโน้ม</span>
                 <span className="font-bold text-slate-900">{found.infiltration} ราย</span>
               </div>
@@ -384,17 +387,17 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             <span className="text-slate-500 font-medium">
               เรียงรายการเร่งด่วนก่อน
             </span>
-            <button className="text-blue-600 font-semibold hover:underline flex items-center gap-1 cursor-pointer">
+            <CardFooterLink >
               <span>ดูรายการทั้งหมด</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
+
+            </CardFooterLink>
           </div>
         </div>
 
         {/* PHLEBITIS CARD */}
         <div
           onClick={() => onNavigate && onNavigate('phlebitis')}
-          className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow"
+          className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs flex flex-col justify-between cursor-pointer hover:shadow-md transition-shadow"
         >
           <div>
             <div className="flex items-start justify-between">
@@ -444,7 +447,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
               </svg>
 
               <div>
-                <h3 className="text-base font-bold text-slate-900 leading-snug">
+                <h3 className="text-[12px] sm:text-base font-bold text-slate-900 leading-snug">
                   ภาวะหลอดเลือดดำอักเสบ
                 </h3>
                 <p className="text-[12px] text-slate-500 mt-0.5">
@@ -457,25 +460,25 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             <div className="grid grid-cols-3 gap-2 mt-4">
               <div className="bg-gradient-to-b from-[#0086FF] to-[#005099] text-white rounded-xl p-2.5 text-center shadow-2xs">
                 <div className="text-[11px] opacity-90 font-medium">รายการทั้งหมด</div>
-                <div className="text-xl font-bold">{found.phlebitis}</div>
+                <div className="text-[16px] sm:text-xl font-bold">{found.phlebitis}</div>
               </div>
               <div className="bg-slate-50 rounded-xl p-2.5 text-center border border-slate-200/80">
                 <div className="text-[11px] text-slate-500 font-medium">
                   อยู่ระหว่างเฝ้าระวัง
                 </div>
-                <div className="text-xl font-bold text-slate-800">{found.phlebitis - highRisk('phlebitis')}</div>
+                <div className="text-[16px] sm:text-xl font-bold text-slate-800">{found.phlebitis - highRisk('phlebitis')}</div>
               </div>
               <div className="bg-red-50 rounded-xl p-2.5 text-center border border-red-200">
                 <div className="text-[11px] text-red-600 font-semibold">
                   รอยืนยันเร่งด่วน
                 </div>
-                <div className="text-xl font-bold text-red-600">{highRisk('phlebitis')}</div>
+                <div className="text-[16px] sm:text-xl font-bold text-red-600">{highRisk('phlebitis')}</div>
               </div>
             </div>
 
             {/* Trend Area Chart */}
             <div className="mt-4 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
-              <div className="flex items-center justify-between text-[13px] mb-1">
+              <div className="flex items-center justify-between text-[12px] sm:text-[13px] mb-1">
                 <span className="font-bold text-slate-800">แนวโน้ม</span>
                 <span className="font-bold text-slate-900">{found.phlebitis} ราย</span>
               </div>
@@ -490,10 +493,10 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             <span className="text-slate-500 font-medium">
               เรียงรายการเร่งด่วนก่อน
             </span>
-            <button className="text-red-600 font-semibold hover:underline flex items-center gap-1 cursor-pointer">
+            <CardFooterLink >
               <span>ดูรายการทั้งหมด</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
+
+            </CardFooterLink>
           </div>
         </div>
       </div>
@@ -501,7 +504,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
       {/* ========================================================================= */}
       {/* SEVERITY GRADE DISTRIBUTION CARD                                          */}
       {/* ========================================================================= */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-2xs space-y-3 sm:space-y-5">
         {/* Header row */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
@@ -509,7 +512,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
               <ClipboardList className="w-5 h-5 text-[#4F46E5]" />
             </div>
             <div className="min-w-0 flex-1">
-              <h3 className="text-base font-bold text-slate-900 leading-snug">
+              <h3 className="text-[12px] sm:text-base font-bold text-slate-900 leading-snug">
                 สัดส่วนระดับความรุนแรง (Grade) โดยรวม
               </h3>
               <p className="text-[12px] text-slate-500 font-normal mt-0.5 leading-normal">
@@ -518,54 +521,22 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             </div>
           </div>
 
-          {/* Right Tab Pills Container */}
-          <div className="bg-[#F1F5F9] p-1 rounded-xl flex items-center gap-1 shrink-0 self-start lg:self-auto max-w-full overflow-x-auto no-scrollbar">
-            <button
-              onClick={() => setGradeFilter('all')}
-              className={`px-3.5 py-1.5 rounded-lg flex items-center gap-2 text-[13px] font-semibold cursor-pointer shrink-0 transition-all ${gradeFilter === 'all'
-                  ? 'bg-[#1E58E6] text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-                }`}
-            >
-              <span>รวม</span>
-              <span className={`font-extrabold text-[11px] px-1.5 py-0.5 rounded-md leading-none ${gradeFilter === 'all' ? 'bg-white text-[#1E58E6]' : 'bg-slate-200/80 text-slate-600'
-                }`}>
-                {found.infiltration + found.phlebitis}
-              </span>
-            </button>
-
-            <button
-              onClick={() => setGradeFilter('infill')}
-              className={`px-3.5 py-1.5 rounded-lg flex items-center gap-2 text-[13px] font-semibold cursor-pointer shrink-0 transition-all ${gradeFilter === 'infill'
-                  ? 'bg-[#1E58E6] text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-                }`}
-            >
-              <span>Infiltration</span>
-              <span className={`font-extrabold text-[11px] px-1.5 py-0.5 rounded-md leading-none ${gradeFilter === 'infill' ? 'bg-white text-[#1E58E6]' : 'bg-slate-200/80 text-slate-600'
-                }`}>
-                {found.infiltration}
-              </span>
-            </button>
-
-            <button
-              onClick={() => setGradeFilter('phleb')}
-              className={`px-3.5 py-1.5 rounded-lg flex items-center gap-2 text-[13px] font-semibold cursor-pointer shrink-0 transition-all ${gradeFilter === 'phleb'
-                  ? 'bg-[#1E58E6] text-white shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-                }`}
-            >
-              <span>Phlebitis</span>
-              <span className={`font-extrabold text-[11px] px-1.5 py-0.5 rounded-md leading-none ${gradeFilter === 'phleb' ? 'bg-white text-[#1E58E6]' : 'bg-slate-200/80 text-slate-600'
-                }`}>
-                {found.phlebitis}
-              </span>
-            </button>
+          <div className="self-end lg:self-auto shrink-0 max-w-full">
+            <InspectionFilter
+              value={gradeFilter}
+              labelText="กรองประเภทผลประเมินความรุนแรง"
+              onChange={(value) => setGradeFilter(value as 'all' | 'infill' | 'phleb')}
+              options={[
+                ['all', `รวม (${found.infiltration + found.phlebitis})`],
+                ['infill', `Infiltration (${found.infiltration})`],
+                ['phleb', `Phlebitis (${found.phlebitis})`],
+              ]}
+            />
           </div>
         </div>
 
         {/* Total Count & Legend Header Row */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pt-1">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-end justify-between gap-2 pt-1">
           <div>
             <div className="text-4xl font-extrabold text-slate-900 leading-none">{gradeTotal}</div>
             <div className="text-[12px] text-slate-500 font-medium mt-1">
@@ -574,7 +545,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
           </div>
 
           {/* Infiltration / Phlebitis Legend */}
-          <div className="flex items-center gap-5 text-[13px] self-start sm:self-auto">
+          <div className="flex items-center gap-5 text-[12px] sm:text-[13px] self-start sm:self-auto">
             <div className="flex items-center gap-2">
               <span className="w-3.5 h-3.5 rounded-xs bg-[#0EA5E9] inline-block"></span>
               <span className="font-semibold text-slate-700">Infiltration</span>
@@ -592,7 +563,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             const count = gradeCount(grade);
             const total = count.inf + count.phl;
             return (
-              <div key={grade} className="flex items-center gap-3 text-[13px]">
+              <div key={grade} className="flex items-center gap-3 text-[12px] sm:text-[13px]">
                 <span className="w-16 font-medium text-slate-700 shrink-0">Grade {grade}</span>
                 <div className="flex-1 bg-[#F1F5F9] h-3.5 rounded-full overflow-hidden flex p-0.5 border border-slate-100">
                   {count.inf > 0 && (
@@ -612,53 +583,47 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
         </div>
 
         {/* Bottom Footer Note & Action */}
-        <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12px] text-slate-500">
+        <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 text-[12px] text-slate-500">
           <div>
             AI ไม่กำหนดระดับความรุนแรง (Grade) · แสดงเฉพาะผลที่บุคลากรทางการแพทย์ยืนยันแล้ว
           </div>
-          <button
+          <CardFooterLink
             onClick={() => onNavigate && onNavigate('history')}
-            className="text-[#1E58E6] font-semibold hover:underline flex items-center gap-1 self-start sm:self-auto cursor-pointer"
+
           >
             <span>ดูรายละเอียดแต่ละประเภท</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+
+          </CardFooterLink>
         </div>
       </div>
 
       {/* ========================================================================= */}
       {/* TWO BOTTOM WIDGETS GRID (TIMELINESS vs DATA READINESS)                   */}
       {/* ========================================================================= */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4">
         {/* LEFT WIDGET: ความตรงต่อเวลาของรอบตรวจ */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-3">
+        <div className="timeliness-card flex flex-col bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-2 sm:space-y-4">
+          <div className="timeliness-header pb-3 border-b border-slate-100">
+            <div className="flex items-start gap-3 min-w-0">
               <div className="w-9 h-9 rounded-xl bg-[#F3E8FF] flex items-center justify-center shrink-0">
                 <Clock className="w-4 h-4 text-[#9333EA]" />
               </div>
-              <div>
-                <h3 className="text-[15px] font-bold text-slate-900">
+              <div className="min-w-0">
+                <h3 className="text-[12px] sm:text-[15px] leading-snug font-bold text-slate-900">
                   ความตรงต่อเวลาของรอบตรวจ
                 </h3>
-                <p className="text-[12px] text-slate-500 font-normal mt-0.5">
+                <p className="text-[12px] text-slate-500 font-normal mt-1 leading-relaxed">
                   คำนวณตามรอบตรวจทุก 2 ชั่วโมงตลอดระยะติดตาม 168 ชั่วโมง
                 </p>
               </div>
             </div>
-            <button
-              onClick={() => onNavigate && onNavigate('rounds')}
-              className="text-[12px] text-[#1E58E6] font-semibold hover:underline flex items-center gap-1 cursor-pointer shrink-0"
-            >
-              <span>ดูรายการทั้งหมด</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
+
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center pt-1">
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-center pt-1">
             {/* Donut Graphic */}
             <div className="sm:col-span-5 flex flex-col items-center justify-center">
-              <div className="relative w-32 h-32 flex items-center justify-center">
+              <div className="relative w-full max-w-32 aspect-square flex items-center justify-center">
                 <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                   <defs>
                     <linearGradient id="exec-donut-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -694,7 +659,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             </div>
 
             {/* Horizontal Bars & Counts List */}
-            <div className="sm:col-span-7 space-y-3 text-[13px]">
+            <div className="sm:col-span-7 space-y-3 text-[12px] sm:text-[13px]">
               <div className="flex items-center gap-3">
                 <div className="flex-1 bg-[#F1F5F9] h-3.5 rounded-full overflow-hidden flex p-0.5 border border-slate-100 shadow-inner">
                   <div className="bg-gradient-to-r from-[#EF4444] to-[#892727] h-full rounded-full shadow-2xs" style={{ width: barWidth(r?.rounds.missed ?? 0) }}></div>
@@ -728,17 +693,26 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
               </div>
             </div>
           </div>
-        </div>
+        <div className="mt-auto! flex justify-end border-t border-slate-100 pt-3">
+<CardFooterLink
+              onClick={() => onNavigate && onNavigate('rounds')}
+
+            >
+              <span>ดูรายการทั้งหมด</span>
+
+            </CardFooterLink>
+</div>
+</div>
 
         {/* RIGHT WIDGET: ความพร้อมของข้อมูล */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-2 sm:space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
                 <Database className="w-4 h-4 text-emerald-600" />
               </div>
               <div>
-                <h3 className="text-[15px] font-bold text-slate-900">
+                <h3 className="text-[12px] sm:text-[15px] font-bold text-slate-900">
                   ความพร้อมของข้อมูล
                 </h3>
                 <p className="text-[12px] text-slate-500 font-normal mt-0.5">
@@ -752,7 +726,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             </button>
           </div>
 
-          <div className="space-y-4 pt-2 text-[13px]">
+          <div className="space-y-2 sm:space-y-4 pt-2 text-[12px] sm:text-[13px]">
             {/* Bar 1: ข้อมูล HIS สมบูรณ์ */}
             <div className="space-y-1">
               <div className="flex justify-between items-center text-[12px]">
@@ -792,14 +766,14 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
       {/* ========================================================================= */}
       {/* HISTORICAL SUMMARY TABLE: สรุปผลย้อนหลัง                                  */}
       {/* ========================================================================= */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-2 sm:space-y-4">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center shrink-0">
               <Clock className="w-5 h-5 text-amber-600" />
             </div>
             <div>
-              <h3 className="text-[15px] font-bold text-slate-900">
+              <h3 className="text-[12px] sm:text-[15px] font-bold text-slate-900">
                 สรุปผลย้อนหลัง
               </h3>
               <p className="text-[12px] text-slate-500 font-normal mt-0.5">
@@ -815,8 +789,8 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <TableScroll tabIndex={0} role="region" aria-label="ตารางข้อมูล เลื่อนแนวนอนเพื่อดูคอลัมน์เพิ่มเติม" className="overflow-x-auto">
+          <table className="responsive-table w-full text-left border-collapse min-w-[840px]">
             <thead>
               <tr className="border-b border-slate-200 text-[12px] font-semibold text-slate-500">
                 <th className="py-2.5 px-3">วันที่</th>
@@ -825,10 +799,10 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
                 <th className="py-2.5 px-3">ยืนยัน Phlebitis</th>
                 <th className="py-2.5 px-3">ผล AI รอการทบทวน</th>
                 <th className="py-2.5 px-3">แนวโน้ม</th>
-                <th className="py-2.5 px-3 text-right">การดำเนินการ</th>
+                <th className="table-actions py-2.5 px-3 text-right">การดำเนินการ</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-[13px]">
+            <tbody className="divide-y divide-slate-100">
               {(r?.daily ?? []).slice(-7).reverse().map((d) => (
                 <tr key={d.date} className="hover:bg-slate-50/60 transition-colors">
                   <td className="py-3 px-3 font-semibold text-slate-900">{fmtDate(d.date)}</td>
@@ -846,7 +820,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
       </div>
 
       {/* ========================================================================= */}
@@ -869,7 +843,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             strokeLinejoin="round"
           />
         </svg>
-        <div className="text-[13px]">
+        <div className="text-[12px] sm:text-[13px]">
           <div className="font-bold text-sky-900">
             AI เป็นเครื่องมือสนับสนุนการตรวจสุขภาพ
           </div>
@@ -880,9 +854,9 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
       </div>
       {/* Toast Alert for Export Success */}
       {exportSuccess && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 animate-in fade-in duration-200">
+        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 max-w-[calc(100vw-2rem)] z-50 bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 animate-in fade-in duration-200">
           <CheckCircle2 className="w-5 h-5 text-[#10B981] shrink-0" />
-          <div className="text-[13px]">
+          <div className="text-[12px] sm:text-[13px]">
             <span className="font-bold">ส่งออกรายงานสำเร็จ!</span>
             <span className="block text-[12px] opacity-90">
               {exportFormat === 'pdf' ? 'ไฟล์ PDF เปิดเอกสารเรียบร้อยแล้ว' : 'ไฟล์ .csv ถูกดาวน์โหลดเรียบร้อยแล้ว'}
@@ -896,7 +870,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
       {/* ========================================================================= */}
       {isExportModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xl max-w-[640px] w-full p-6 sm:p-7 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+          <div className="modal-panel bg-white rounded-2xl border border-slate-200/90 shadow-2xl max-w-[640px] w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-7 space-y-3 sm:space-y-5 animate-in fade-in zoom-in-95 duration-150">
             {/* Header */}
             <div className="flex items-start justify-between">
               <div>
@@ -906,7 +880,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
                 <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-0.5">
                   ส่งออกรายงาน
                 </h3>
-                <p className="text-[13px] text-slate-500 font-normal mt-0.5">
+                <p className="text-[12px] sm:text-[13px] text-slate-500 font-normal mt-0.5">
                   รายงานสรุปภาพรวม PediVeinCare AI · {rangeLabel} · {rangeDates}
                 </p>
               </div>
@@ -927,14 +901,14 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
                 <span className="text-[12px] text-slate-500 font-normal block">
                   รายงานที่จะส่งออก
                 </span>
-                <span className="text-[13px] font-bold text-[#1E58E6] leading-snug">
+                <span className="text-[12px] sm:text-[13px] font-bold text-[#1E58E6] leading-snug">
                   รายงานสรุปภาพรวม PediVeinCare AI · {rangeLabel} · {rangeDates}
                 </span>
               </div>
             </div>
 
             {/* Format Selection Cards (2 Cols) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
               {/* Option 1: PDF */}
               <div
                 onClick={() => setExportFormat('pdf')}
@@ -957,7 +931,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
                   <FileText className="w-5 h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h4 className="font-bold text-slate-900 text-[14px] leading-tight">
+                  <h4 className="font-bold text-slate-900 text-[12px] sm:text-[14px] leading-tight">
                     PDF สำหรับผู้บริหาร
                   </h4>
                   <p className="text-[12px] text-slate-500 font-normal mt-0.5 leading-snug">
@@ -988,7 +962,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
                   <FileSpreadsheet className="w-5 h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h4 className="font-bold text-slate-900 text-[14px] leading-tight">
+                  <h4 className="font-bold text-slate-900 text-[12px] sm:text-[14px] leading-tight">
                     Excel-compatible (.csv)
                   </h4>
                   <p className="text-[12px] text-slate-500 font-normal mt-0.5 leading-snug">
@@ -999,7 +973,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             </div>
 
             {/* Dropdown Options (2 Cols) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px]">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4 text-[12px] sm:text-[13px]">
               <div>
                 <label className="block font-medium text-slate-700 mb-1.5">
                   ระดับรายละเอียด
@@ -1032,7 +1006,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             </div>
 
             {/* Included Content Box */}
-            <div className="bg-slate-50/70 border border-slate-100 rounded-2xl p-4 space-y-2 text-[13px]">
+            <div className="bg-slate-50/70 border border-slate-100 rounded-2xl p-4 space-y-2 text-[12px] sm:text-[13px]">
               <h4 className="font-bold text-slate-900 leading-snug">
                 เนื้อหาที่รวมในรายงาน
               </h4>
@@ -1061,7 +1035,7 @@ export const ExecutiveSummary: React.FC<ExecutiveSummaryProps> = ({ onNavigate }
             </div>
 
             {/* Footer Buttons */}
-            <div className="pt-3 flex items-center justify-end gap-3">
+            <div className="modal-actions pt-3 flex flex-wrap items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setIsExportModalOpen(false)}

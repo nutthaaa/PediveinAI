@@ -27,6 +27,9 @@ export function onUnauthorized(handler: (() => void) | null) {
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  if (import.meta.env.DEV && /^\/api\/(iv-sites|rounds)\/-\d+/.test(path)) {
+    throw new ApiError(400, 'รายการนี้เป็นข้อมูลตัวอย่างสำหรับจัดหน้า frontend ยังไม่เชื่อม AI และไม่บันทึกลงระบบ');
+  }
   const init: RequestInit = { method, credentials: 'same-origin', headers: {} };
   if (body instanceof FormData) {
     init.body = body;

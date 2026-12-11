@@ -75,13 +75,13 @@ export const SkipRoundModal: React.FC<SkipRoundModalProps> = ({
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
       {/* Toast Notification */}
       {isToastShown && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-60 bg-emerald-600 text-white px-6 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-[14px] font-bold animate-bounce">
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 w-max max-w-[calc(100vw-2rem)] z-60 bg-emerald-600 text-white px-6 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-[14px] font-bold animate-bounce">
           <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
           <span>บันทึกการข้ามรอบตรวจเรียบร้อยแล้ว</span>
         </div>
       )}
 
-      <div className="bg-white rounded-3xl max-w-[560px] w-full p-6 sm:p-7 space-y-5 shadow-2xl relative border border-slate-100 max-h-[92vh] overflow-y-auto">
+      <div className="modal-panel bg-white rounded-3xl max-w-[560px] w-full p-6 sm:p-7 space-y-5 shadow-2xl relative border border-slate-100 max-h-[92dvh] overflow-y-auto">
         {/* Close X Button */}
         <button
           onClick={onClose}
@@ -232,7 +232,7 @@ export const SkipRoundModal: React.FC<SkipRoundModalProps> = ({
         )}
 
         {/* Footer Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="modal-actions flex flex-wrap items-center justify-end gap-3 pt-2">
           <button
             onClick={onClose}
             className="px-6 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-bold text-[14px] transition-colors shadow-2xs cursor-pointer"

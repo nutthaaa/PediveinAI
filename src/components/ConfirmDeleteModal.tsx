@@ -8,8 +8,8 @@ interface ConfirmDeleteModalProps {
   details: { label: string; value: string }[];
   /** POST endpoint that takes ``{ reason }``. */
   endpoint: string;
-  /** Text the user must type to enable the delete button (e.g. the HN). */
-  confirmText: string;
+  /** Optional text confirmation for deletion flows that require it. */
+  confirmText?: string;
   onClose: () => void;
   onDeleted: () => void;
 }
@@ -27,7 +27,7 @@ export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
   const [typed, setTyped] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const ready = reason.trim().length > 0 && typed.trim() === confirmText && !deleting;
+  const ready = reason.trim().length > 0 && (!confirmText || typed.trim() === confirmText) && !deleting;
 
   const confirm = async () => {
     if (!ready) return;
@@ -44,7 +44,7 @@ export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-[520px] w-full max-h-[90vh] overflow-y-auto p-6 sm:p-7 space-y-5 shadow-2xl relative">
+      <div className="modal-panel bg-white rounded-3xl max-w-[680px] w-full max-h-[90dvh] overflow-y-auto p-6 sm:p-7 space-y-5 shadow-2xl relative">
         <button
           onClick={onClose}
           className="absolute top-6 right-6 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer"
@@ -58,16 +58,16 @@ export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
 
         <div className="border border-slate-200 rounded-2xl divide-y divide-slate-100 text-[13.5px]">
           {details.map((row) => (
-            <div key={row.label} className="p-3.5 flex justify-between gap-3">
-              <span className="text-slate-400">{row.label}</span>
-              <span className="font-bold text-slate-900 text-right break-all">{row.value}</span>
+            <div key={row.label} className="p-3.5 flex flex-col sm:flex-row sm:justify-between gap-1.5 sm:gap-3">
+              <span className="text-slate-400 shrink-0 whitespace-nowrap">{row.label}</span>
+              <span className="font-bold text-slate-900 min-w-0 text-left sm:text-right break-words">{row.value}</span>
             </div>
           ))}
         </div>
 
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[12.5px] text-red-700 flex gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>ข้อมูลและไฟล์ภาพจะถูกลบออกจากระบบทันทีและกู้คืนไม่ได้ ระบบบันทึกเพียงว่าใครลบอะไรและเพราะอะไรไว้ใน audit log</span>
+          <span>ข้อมูลและไฟล์ภาพจะถูกลบออกจากระบบทันทีและกู้คืนไม่ได้</span>
         </div>
 
         <label className="block space-y-1.5 text-[13px]">
@@ -81,7 +81,7 @@ export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
             className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-red-400"
           />
         </label>
-        <label className="block space-y-1.5 text-[13px]">
+        {confirmText && <label className="block space-y-1.5 text-[13px]">
           <span className="font-semibold text-slate-700">
             พิมพ์ <span className="font-mono bg-slate-100 px-1.5 py-0.5 rounded">{confirmText}</span> เพื่อยืนยัน
           </span>
@@ -90,10 +90,10 @@ export const ConfirmDeleteModal: React.FC<ConfirmDeleteModalProps> = ({
             onChange={(e) => setTyped(e.target.value)}
             className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-red-400"
           />
-        </label>
+        </label>}
 
         {error && <div className="text-[13px] text-red-600">{error}</div>}
-        <div className="flex justify-end gap-2">
+        <div className="modal-actions flex flex-wrap justify-end gap-2">
           <button onClick={onClose} className="px-4 py-2.5 rounded-xl border border-slate-200 text-[13px] font-medium cursor-pointer">
             ยกเลิก
           </button>

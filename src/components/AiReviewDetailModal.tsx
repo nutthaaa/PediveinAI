@@ -178,13 +178,13 @@ export const AiReviewDetailModal: React.FC<AiReviewDetailModalProps> = ({
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
       {/* Success Toast Banner */}
       {isToastShown && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-60 bg-emerald-600 text-white px-6 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-[14px] font-bold animate-bounce">
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 w-max max-w-[calc(100vw-2rem)] z-60 bg-emerald-600 text-white px-6 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-[14px] font-bold animate-bounce">
           <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
           <span>บันทึกผลการทบทวนเรียบร้อยแล้ว</span>
         </div>
       )}
 
-      <div className="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative border border-slate-100 max-h-[92vh] overflow-y-auto">
+      <div className="modal-panel bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative border border-slate-100 max-h-[92dvh] overflow-y-auto">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -207,7 +207,7 @@ export const AiReviewDetailModal: React.FC<AiReviewDetailModalProps> = ({
         </div>
 
         {/* Status Banner */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-11 h-11 rounded-full bg-blue-50 text-[#1E58E6] flex items-center justify-center shrink-0">
               {isPhlebitis ? (
@@ -353,7 +353,7 @@ export const AiReviewDetailModal: React.FC<AiReviewDetailModalProps> = ({
             </div>
 
             {/* Step 1 Action Button */}
-            <div className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div className="modal-actions flex items-center justify-between gap-3 pt-2 border-t border-slate-100">
               {user.role === 'admin' && onDeleted ? (
                 <button
                   onClick={() => setConfirmDelete(true)}
@@ -670,7 +670,7 @@ export const AiReviewDetailModal: React.FC<AiReviewDetailModalProps> = ({
             )}
 
             {/* Step 2 Footer Buttons */}
-            <div className="flex items-center justify-between pt-3 border-t border-slate-100">
+            <div className="modal-actions flex items-center justify-between pt-3 border-t border-slate-100">
               <button
                 onClick={() => setStep('overview')}
                 className="px-5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-2xl font-bold text-[13.5px] flex items-center gap-2 shadow-2xs transition-colors cursor-pointer"

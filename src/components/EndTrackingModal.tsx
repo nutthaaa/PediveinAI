@@ -44,7 +44,7 @@ export const EndTrackingModal: React.FC<EndTrackingModalProps> = ({
 
   return (
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-fadeIn">
-      <div className="bg-white rounded-3xl max-w-[620px] w-full p-6 sm:p-7 space-y-5 shadow-2xl relative border border-slate-100 max-h-[92vh] overflow-y-auto">
+      <div className="modal-panel bg-white rounded-3xl max-w-[620px] w-full p-6 sm:p-7 space-y-5 shadow-2xl relative border border-slate-100 max-h-[92dvh] overflow-y-auto">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -131,7 +131,7 @@ export const EndTrackingModal: React.FC<EndTrackingModalProps> = ({
           {sites.map((site) => (
             <div
               key={site.id}
-              className="bg-white border border-slate-200/90 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 shadow-2xs text-[13px]"
+              className="bg-white border border-slate-200/90 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-1 shadow-2xs text-[13px]"
             >
               <div className="font-extrabold text-slate-900">{site.label} · {site.location}</div>
               <div className="text-[12.5px] text-slate-400 font-medium">
@@ -164,7 +164,7 @@ export const EndTrackingModal: React.FC<EndTrackingModalProps> = ({
         {error && (
           <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[13px] font-medium text-red-700">{error}</div>
         )}
-        <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+        <div className="modal-actions flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-slate-100">
           <button
             onClick={onClose}
             className="px-6 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-[13.5px] rounded-xl shadow-2xs transition-all cursor-pointer"

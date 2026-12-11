@@ -1,3 +1,5 @@
+import { InspectionFilter } from './InspectionFilter';
+import { TableScroll } from './TableScroll';
 import React, { useState, useRef } from 'react';
 import {
   Clock,
@@ -131,7 +133,7 @@ export const RoundsInspection: React.FC<RoundsInspectionProps> = ({ onInspectNee
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2 sm:space-y-4">
       {/* Page Header */}
       <div>
         <span className="text-[12px] font-bold text-blue-600 tracking-wide uppercase">
@@ -140,13 +142,13 @@ export const RoundsInspection: React.FC<RoundsInspectionProps> = ({ onInspectNee
         <h1 className="text-2xl sm:text-[28px] font-bold text-slate-900 tracking-tight mt-0.5">
           รายการตรวจ IV Site ตามกำหนด
         </h1>
-        <p className="text-slate-500 text-[13px] mt-1">
+        <p className="text-slate-500 text-[12px] sm:text-[13px] mt-1">
           ผู้ป่วยหนึ่งคนอาจมีหลายรายการ แต่ละเข็มแสดงหมายเลข ตำแหน่ง และช่วงติดตาม 2 หรือ 8 ชั่วโมงอย่างชัดเจน
         </p>
       </div>
 
       {/* 4 Summary Banner Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
         {/* Banner 1: ถึงกำหนดตรวจ */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex items-center justify-between">
           <div className="flex items-center gap-3.5">
@@ -154,7 +156,7 @@ export const RoundsInspection: React.FC<RoundsInspectionProps> = ({ onInspectNee
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-2xl font-bold text-slate-900 leading-none">{counts.due}</div>
+              <div className="text-[18px] sm:text-2xl font-bold text-slate-900 leading-none">{counts.due}</div>
               <div className="text-[12px] text-slate-500 font-medium mt-1">ถึงกำหนดตรวจ</div>
             </div>
           </div>
@@ -167,7 +169,7 @@ export const RoundsInspection: React.FC<RoundsInspectionProps> = ({ onInspectNee
               <Calendar className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-2xl font-bold text-slate-900 leading-none">{counts.upcoming}</div>
+              <div className="text-[18px] sm:text-2xl font-bold text-slate-900 leading-none">{counts.upcoming}</div>
               <div className="text-[12px] text-slate-500 font-medium mt-1">ใกล้ถึงกำหนด</div>
             </div>
           </div>
@@ -180,7 +182,7 @@ export const RoundsInspection: React.FC<RoundsInspectionProps> = ({ onInspectNee
               <BedDouble className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-2xl font-bold text-slate-900 leading-none">{counts.skipped}</div>
+              <div className="text-[18px] sm:text-2xl font-bold text-slate-900 leading-none">{counts.skipped}</div>
               <div className="text-[12px] text-slate-500 font-medium mt-1">รอบที่ข้าม (IV Site ที่ใช้งาน)</div>
             </div>
           </div>
@@ -193,7 +195,7 @@ export const RoundsInspection: React.FC<RoundsInspectionProps> = ({ onInspectNee
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-2xl font-bold text-slate-900 leading-none">{counts.overdue}</div>
+              <div className="text-[18px] sm:text-2xl font-bold text-slate-900 leading-none">{counts.overdue}</div>
               <div className="text-[12px] text-slate-500 font-medium mt-1">เกินกำหนด</div>
             </div>
           </div>
@@ -201,37 +203,36 @@ export const RoundsInspection: React.FC<RoundsInspectionProps> = ({ onInspectNee
       </div>
 
       {/* Filter Control Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div className="relative w-full sm:w-80">
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 flex flex-col sm:flex-row sm:flex-wrap items-center justify-between gap-3">
+        <div className="relative w-full sm:w-80 min-w-0 sm:max-w-full">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="ค้นหาชื่อ / HN / AN / Ward / เตียง"
-            className="pl-9 pr-4 py-2 w-full rounded-xl border border-slate-200 text-[14px] bg-white focus:outline-none focus:border-blue-500 transition-all"
+            className="search-input pl-9 pr-4 py-2 w-full rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-blue-500 transition-all"
           />
         </div>
 
-        <div className="flex items-center gap-2 text-[14px] text-slate-600 self-end sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 text-[12px] sm:text-[14px] text-slate-600 self-end sm:self-auto">
           <span>สถานะ:</span>
-          <select
+          <InspectionFilter
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-[14px] font-semibold text-slate-800 focus:outline-none focus:border-blue-500 cursor-pointer"
-          >
-            <option value="all">ทั้งหมด</option>
-            <option value="overdue">เกินกำหนด</option>
-            <option value="upcoming">ใกล้ถึงกำหนด</option>
-            <option value="due">ถึงกำหนดตรวจ</option>
-            <option value="ai_review">รอทบทวนผล AI</option>
-          </select>
+            onChange={setStatusFilter}
+            labelText="กรองสถานะรอบตรวจ"
+            options={[
+              ['all', 'ทั้งหมด'], ['overdue', 'เกินกำหนด'],
+              ['upcoming', 'ใกล้ถึงกำหนด'], ['due', 'ถึงกำหนดตรวจ'],
+              ['ai_review', 'รอทบทวนผล AI'],
+            ]}
+          />
         </div>
       </div>
 
       {/* Main Data Table Card */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        <div
+        <TableScroll
           ref={tableContainerRef}
           onMouseDown={handleMouseDown}
           onMouseLeave={handleMouseLeave}
@@ -241,21 +242,26 @@ export const RoundsInspection: React.FC<RoundsInspectionProps> = ({ onInspectNee
             isDragging ? 'cursor-grabbing' : ''
           }`}
         >
-          <table className="w-full text-left border-collapse whitespace-nowrap min-w-[1250px]">
+          <table className="responsive-table rounds-table w-full text-left border-collapse whitespace-nowrap min-w-[1440px]">
+            <colgroup>
+              <col className="w-[180px]" /><col className="w-[150px]" /><col className="w-[200px]" />
+              <col className="w-[170px]" /><col className="w-[180px]" />
+              <col className="w-[180px]" /><col className="w-[180px]" />
+              <col className="w-[180px]" />
+            </colgroup>
             <thead>
-              <tr className="bg-slate-50/50 border-b border-slate-100 text-[13px] font-bold text-slate-700">
+              <tr className="bg-slate-50/50 border-b border-slate-100 text-[12px] sm:text-[13px] font-bold text-slate-700">
                 <th className="py-3.5 px-4 text-left">ผู้ป่วย</th>
                 <th className="py-3.5 px-4">หอผู้ป่วย / เตียง</th>
                 <th className="py-3.5 px-4">ความคืบหน้า</th>
                 <th className="py-3.5 px-4">IV SITE</th>
                 <th className="py-3.5 px-4">กำหนดตรวจ</th>
-                <th className="py-3.5 px-4 text-center">ผล AI ล่าสุด INFILTRATION</th>
-                <th className="py-3.5 px-4 text-center">ผล AI ล่าสุด PHLEBITIS</th>
-                <th className="py-3.5 px-4 text-center">ระดับความเชื่อมั่น ของ AI ล่าสุด</th>
-                <th className="py-3.5 px-4 text-center">การดำเนินการ</th>
+                <th className="py-3.5 px-4 text-center">ผล INFILTRATION ล่าสุด</th>
+                <th className="py-3.5 px-4 text-center">ผล PHLEBITIS ล่าสุด</th>
+                <th className="table-actions py-3.5 px-4 text-center">การดำเนินการ</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-[14px]">
+            <tbody className="divide-y divide-slate-100">
               {filteredRows.map((row) => (
                 <tr key={row.id} className="hover:bg-slate-50/50 transition-colors">
                   {/* ผู้ป่วย */}
@@ -266,8 +272,8 @@ export const RoundsInspection: React.FC<RoundsInspectionProps> = ({ onInspectNee
                     >
                       {row.name}
                     </button>
-                    <div className="text-[12px] text-slate-400 font-normal mt-0.5">{row.hnAn}</div>
-                    <span className="inline-flex items-center gap-1.5 bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] px-2.5 py-0.5 rounded-full text-[11px] font-medium mt-1.5 shadow-2xs">
+                    <div className="table-text-secondary text-slate-400 font-normal mt-0.5">{row.hnAn}</div>
+                    <span className="inline-flex whitespace-nowrap items-center gap-1.5 bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] px-2.5 py-0.5 rounded-full table-text-secondary font-medium mt-1.5 shadow-2xs">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] stroke-[2.5]" />
                       <span>{row.source.patient.age_text ?? 'ลงทะเบียนแล้ว'}</span>
                     </span>
@@ -276,19 +282,19 @@ export const RoundsInspection: React.FC<RoundsInspectionProps> = ({ onInspectNee
                   {/* หอผู้ป่วย / เตียง */}
                   <td className="py-4 px-4">
                     <div className="font-bold text-slate-900">{row.room}</div>
-                    <div className="text-[12px] text-slate-400 font-normal mt-0.5">{row.bed}</div>
+                    <div className="table-text-secondary text-slate-400 font-normal mt-0.5">{row.bed}</div>
                   </td>
 
                   {/* ความคืบหน้า */}
                   <td className="py-4 px-4">
                     <div className="font-bold text-slate-900">{row.progress}</div>
-                    <div className="text-[12px] text-[#2563EB] font-semibold mt-0.5">{row.roundText}</div>
+                    <div className="table-text-secondary text-[#2563EB] font-semibold mt-0.5">{row.roundText}</div>
                     {row.usageStatus.includes('ถอดแล้ว') ? (
-                      <span className="inline-flex items-center gap-1 bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A] px-3 py-0.5 rounded-full text-[11px] font-semibold mt-1.5 shadow-2xs">
+                      <span className="inline-flex whitespace-nowrap items-center gap-1 bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A] px-3 py-0.5 rounded-full table-text-secondary font-semibold mt-1.5 shadow-2xs">
                         {row.usageStatus}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] px-3 py-0.5 rounded-full text-[11px] font-semibold mt-1.5 shadow-2xs">
+                      <span className="inline-flex whitespace-nowrap items-center gap-1 bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] px-3 py-0.5 rounded-full table-text-secondary font-semibold mt-1.5 shadow-2xs">
                         {row.usageStatus}
                       </span>
                     )}
@@ -298,7 +304,7 @@ export const RoundsInspection: React.FC<RoundsInspectionProps> = ({ onInspectNee
                   <td className="py-4 px-4">
                     <div className="font-bold text-slate-900">{row.ivSiteTitle}</div>
                     {row.ivSiteSub && (
-                      <div className="text-[12px] text-slate-400 font-normal mt-0.5">{row.ivSiteSub}</div>
+                      <div className="table-text-secondary text-slate-400 font-normal mt-0.5">{row.ivSiteSub}</div>
                     )}
                   </td>
 
@@ -306,94 +312,88 @@ export const RoundsInspection: React.FC<RoundsInspectionProps> = ({ onInspectNee
                   <td className="py-4 px-4">
                     {row.scheduleStatus === 'overdue' ? (
                       <div>
-                        <span className="inline-flex items-center gap-1.5 bg-[#FEF2F2] text-[#DC2626] border border-[#FCA5A5] px-3 py-1 rounded-full text-[12px] font-semibold shadow-2xs">
+                        <span className="inline-flex items-center gap-1.5 bg-[#FEF2F2] text-[#DC2626] border border-[#FCA5A5] px-3 py-1 rounded-full table-text-secondary font-semibold shadow-2xs">
                           <Clock className="w-3.5 h-3.5 text-[#DC2626] stroke-[2.2]" />
                           <span>{row.scheduleTitle}</span>
                         </span>
-                        <div className="text-[12px] text-slate-500 font-normal mt-1.5">
+                        <div className="table-text-secondary text-slate-500 font-normal mt-1.5">
                           {row.scheduleText} <span className="font-bold text-[#DC2626]">{row.scheduleTime}</span>
                         </div>
                       </div>
                     ) : (
                       <div>
-                        <span className="inline-flex items-center gap-1.5 bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] px-3 py-1 rounded-full text-[12px] font-semibold shadow-2xs">
+                        <span className="inline-flex items-center gap-1.5 bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] px-3 py-1 rounded-full table-text-secondary font-semibold shadow-2xs">
                           <Calendar className="w-3.5 h-3.5 text-[#2563EB] stroke-[2.2]" />
                           <span>{row.scheduleTitle}</span>
                         </span>
-                        <div className="text-[12px] text-slate-500 font-normal mt-1.5">
+                        <div className="table-text-secondary text-slate-500 font-normal mt-1.5">
                           {row.scheduleText} <span className="font-bold text-[#2563EB]">{row.scheduleTime}</span>
                         </div>
                       </div>
                     )}
                   </td>
 
-                  {/* ผล AI ล่าสุด INFILTRATION */}
+                  {/* ผล INFILTRATION ล่าสุด */}
                   <td className="py-4 px-4 text-center">
                     {row.infStatus === 'normal' ? (
-                      <span className="bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] px-3.5 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-2 shadow-2xs">
+                      <span className="bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] px-3.5 py-1.5 rounded-full table-text-secondary font-semibold inline-flex items-center gap-2 shadow-2xs">
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] stroke-[2]" />
-                        <span>Infiltration ไม่พบข้อสังเกต</span>
+                        <span>ไม่พบข้อสังเกต</span>
                       </span>
                     ) : (
-                      <button className="bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] hover:bg-[#DBEAFE] px-3.5 py-1.5 rounded-full text-[12px] font-bold inline-flex items-center gap-2 transition-all shadow-2xs cursor-pointer">
+                      <button className="bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] hover:bg-[#DBEAFE] px-3.5 py-1.5 rounded-full table-text-secondary font-bold inline-flex items-center gap-2 transition-all shadow-2xs cursor-pointer">
                         <Sparkles className="w-3.5 h-3.5 text-[#2563EB] stroke-[2]" />
-                        <span>{row.infStatus === 'review_confirmed' ? 'Infiltration ยืนยันพบ' : 'Infiltration ควรตรวจสอบ'}</span>
+                        <span>{row.infStatus === 'review_confirmed' ? 'ยืนยันพบ' : 'ควรตรวจสอบ'}</span>
                       </button>
                     )}
                   </td>
 
-                  {/* ผล AI ล่าสุด PHLEBITIS */}
+                  {/* ผล PHLEBITIS ล่าสุด */}
                   <td className="py-4 px-4 text-center">
                     {row.phleStatus === 'normal' ? (
-                      <span className="bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] px-3.5 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-2 shadow-2xs">
+                      <span className="bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] px-3.5 py-1.5 rounded-full table-text-secondary font-semibold inline-flex items-center gap-2 shadow-2xs">
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] stroke-[2]" />
-                        <span>Phlebitis ไม่พบข้อสังเกต</span>
+                        <span>ไม่พบข้อสังเกต</span>
                       </span>
                     ) : (
-                      <button className="bg-[#FEF2F2] text-[#DC2626] border border-[#FCA5A5] hover:bg-[#FEE2E2] px-3.5 py-1.5 rounded-full text-[12px] font-bold inline-flex items-center gap-2 transition-all shadow-2xs cursor-pointer">
+                      <button className="bg-[#FEF2F2] text-[#DC2626] border border-[#FCA5A5] hover:bg-[#FEE2E2] px-3.5 py-1.5 rounded-full table-text-secondary font-bold inline-flex items-center gap-2 transition-all shadow-2xs cursor-pointer">
                         <PhlebitisIcon className="w-3.5 h-3.5 text-[#DC2626]" />
-                        <span>{row.phleStatus === 'review_confirmed' ? 'Phlebitis ยืนยันพบ' : 'Phlebitis ควรตรวจสอบ'}</span>
+                        <span>{row.phleStatus === 'review_confirmed' ? 'ยืนยันพบ' : 'ควรตรวจสอบ'}</span>
                       </button>
                     )}
-                  </td>
-
-                  {/* ระดับความเชื่อมั่น ของ AI ล่าสุด */}
-                  <td className="py-4 px-4 text-center">
-                    <div>
-                      <div className="font-bold text-[#1E58E6] text-[14px]">{row.confidence}</div>
-                      <div className="text-[11.5px] text-[#2563EB] font-normal mt-0.5">{row.confidenceTime}</div>
-                    </div>
                   </td>
 
                   {/* การดำเนินการ */}
-                  <td className="py-4 px-4 text-center w-36">
+                  <td className="table-actions py-4 px-4 text-center">
+                    <div className="flex flex-col gap-2 w-full">
                     {row.needleBtnStyle === 'primary' ? (
                       <button
                         onClick={() => !draggedFar && onInspectNeedle?.(selectRow(row.source))}
-                        className="bg-[#1E58E6] hover:bg-blue-700 text-white font-bold text-[13px] px-4 py-1.5 rounded-xl block w-full text-center shadow-xs cursor-pointer mb-1.5 transition-all"
+                        className="bg-[#1E58E6] hover:bg-blue-700 text-white font-bold table-text-main px-4 py-1.5 rounded-xl block w-full text-center shadow-xs cursor-pointer transition-all"
                       >
                         {row.needleBtnText}
                       </button>
                     ) : (
                       <button
                         onClick={() => !draggedFar && onInspectNeedle?.(selectRow(row.source))}
-                        className="bg-[#93C5FD] hover:bg-blue-400 text-white font-bold text-[13px] px-4 py-1.5 rounded-xl block w-full text-center shadow-xs cursor-pointer mb-1.5 transition-all"
+                        className="bg-[#93C5FD] hover:bg-blue-400 text-white font-bold table-text-main px-4 py-1.5 rounded-xl block w-full text-center shadow-xs cursor-pointer transition-all"
                       >
                         {row.needleBtnText}
                       </button>
                     )}
                     <button
                       onClick={() => !draggedFar && setSelectedSkipPatient(row)}
-                      className="border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium text-[13px] px-4 py-1.5 rounded-xl block w-full text-center shadow-2xs cursor-pointer bg-white transition-colors"
+                      className="border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium table-text-main px-4 py-1.5 rounded-xl block w-full text-center shadow-2xs cursor-pointer bg-white transition-colors"
                     >
                       ข้ามรอบ
                     </button>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
 
         {/* Table Pagination Footer */}
         <div className="p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
@@ -404,7 +404,7 @@ export const RoundsInspection: React.FC<RoundsInspectionProps> = ({ onInspectNee
       </div>
 
       {/* Bottom Disclaimer Banner */}
-      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 flex items-center gap-4 text-blue-950 mt-6">
+      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-3 sm:p-4 flex items-start sm:items-center gap-3 text-blue-950">
         <svg width="64" height="64" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
           <path
             d="M22.75 11.375L32.2292 15.1074V22.0391C32.2292 28.4375 28.2006 33.1297 22.75 35.6891C17.2995 33.1297 13.2709 28.4375 13.2709 22.0391V15.1074L22.75 11.375Z"
@@ -421,7 +421,7 @@ export const RoundsInspection: React.FC<RoundsInspectionProps> = ({ onInspectNee
             strokeLinejoin="round"
           />
         </svg>
-        <div className="text-[14px]">
+        <div className="text-[12px] sm:text-[14px]">
           <div className="font-bold text-blue-900">
             AI เป็นเครื่องมือสนับสนุนการตรวจสอบภาพ
           </div>

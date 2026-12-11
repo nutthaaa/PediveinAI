@@ -1,4 +1,5 @@
-import React, { useState, useRef } from 'react';
+import { TableScroll } from './TableScroll';
+import React, { useEffect, useRef, useState } from 'react';
 import { SinglePatientDetail } from './SinglePatientDetail';
 import { CreateTrackingGroupModal } from './CreateTrackingGroupModal';
 import { RegisterPatientModal } from './RegisterPatientModal';
@@ -12,6 +13,8 @@ import { StartIvMonitoring } from './StartIvMonitoring';
 import {
   Search,
   Users,
+  Trash2,
+  X,
   Calendar,
   Activity,
   FileText,
@@ -56,39 +59,16 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
   const [startMonitoringPatient, setStartMonitoringPatient] = useState<any | null>(null);
   const [isGroupModalOpen, setIsGroupModalOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState<Record<string, boolean>>({});
-
-  // Drag-to-scroll states and handlers
-  const tableContainerRef = useRef<HTMLDivElement>(null);
-  const [isDragging, setIsDragging] = useState(false);
-  const [startX, setStartX] = useState(0);
-  const [scrollLeftState, setScrollLeftState] = useState(0);
-  const [draggedFar, setDraggedFar] = useState(false);
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (!tableContainerRef.current) return;
-    setIsDragging(true);
-    setDraggedFar(false);
-    setStartX(e.pageX - tableContainerRef.current.offsetLeft);
-    setScrollLeftState(tableContainerRef.current.scrollLeft);
-  };
-
-  const handleMouseLeave = () => {
-    setIsDragging(false);
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging || !tableContainerRef.current) return;
-    const x = e.pageX - tableContainerRef.current.offsetLeft;
-    const walk = (x - startX) * 1.5;
-    if (Math.abs(walk) > 5) {
-      setDraggedFar(true);
-    }
-    tableContainerRef.current.scrollLeft = scrollLeftState - walk;
-  };
+  const [removingAll, setRemovingAll] = useState(false);
+  const [careRemovalIds, setCareRemovalIds] = useState<number[] | null>(null);
+  const [careRemovalKind, setCareRemovalKind] = useState<'single' | 'all'>('all');
+  const careDialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (careRemovalIds !== null && !careDialogRef.current?.open) careDialogRef.current?.showModal();
+    if (careRemovalIds === null) careDialogRef.current?.close();
+  }, [careRemovalIds]);
+  const [careError, setCareError] = useState<string | null>(null);
+  const [careMessage, setCareMessage] = useState<string | null>(null);
 
   const toggleRow = (id: string) => {
     setSelectedRows((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -102,7 +82,7 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
       .map((site) => site.latest_analysis)
       .filter((a) => a?.prediction_issued)
       .sort((a, b) => (a!.created_at < b!.created_at ? 1 : -1))[0];
-    if (!latest) return patient.sites.some((s) => s.status === 'active') ? 'normal' : 'none';
+    if (!latest) return patient.sites.some((s) => s.id < 0) ? 'none' : patient.sites.some((s) => s.status === 'active') ? 'normal' : 'none';
     const view = latest.conditions[condition];
     if (view.review) return view.review.finding === 'observation_found' ? (condition === 'infiltration' ? 'review_blue' : 'review_red') : 'normal';
     return view.flagged ? (condition === 'infiltration' ? 'review_blue' : 'review_red') : 'normal';
@@ -149,8 +129,38 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
   const assignSelectedToMe = async () => {
     const ids = patientRows.filter((p) => selectedRows[p.id]).map((p) => p.source.id);
     await Promise.all(ids.map((id) => api.patch(`/api/patients/${id}`, { attending_nurse_id: user.id })));
-    setSelectedRows({});
     await patients.reload();
+    setSelectedRows({});
+  };
+
+  const removeAllFromMyCare = async () => {
+    if (removingAll || !careRemovalIds?.length) return;
+    setRemovingAll(true);
+    setCareError(null);
+    setCareMessage(null);
+    const ids = [...careRemovalIds];
+    try {
+      const results = await Promise.allSettled(ids.map((id) => api.patch<Patient>(`/api/patients/${id}`, { attending_nurse_id: null })));
+      const updated = new Map<number, Patient>();
+      const failed: number[] = [];
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled') updated.set(ids[index], result.value);
+        else failed.push(ids[index]);
+      });
+      patients.setData((previous) => previous?.map((item) => updated.has(item.id)
+        ? { ...item, attending_nurse: updated.get(item.id)!.attending_nurse }
+        : item) ?? null);
+      setSelectedRows((previous) => Object.fromEntries(Object.entries(previous).filter(([id]) => !updated.has(Number(id)))));
+      if (updated.size) setCareMessage(`นำผู้ป่วยออกจากรายการดูแลแล้ว ${updated.size} ราย ข้อมูลและประวัติยังอยู่ครบในรายการผู้ป่วยทั้งหมด`);
+      if (failed.length) {
+        setCareRemovalIds(failed);
+        setCareError(`ยังนำออกไม่สำเร็จ ${failed.length} ราย กรุณาลองอีกครั้ง`);
+      } else {
+        setCareRemovalIds(null);
+      }
+    } finally {
+      setRemovingAll(false);
+    }
   };
 
   const filteredRows = patientRows.filter(
@@ -160,6 +170,10 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
       r.room.includes(searchQuery) ||
       r.bed.includes(searchQuery)
   );
+  const displayedRows = activeTab === 'my_patients'
+    ? filteredRows.filter((row) => row.source.attending_nurse?.id === user.id)
+    : filteredRows;
+  const careRemovalPatient = patients.data?.find((patient) => patient.id === careRemovalIds?.[0]);
 
   const openRow = (row: (typeof patientRows)[number]) => {
     if (onOpenPatient) onOpenPatient(selectPatient(row.source));
@@ -201,7 +215,7 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-2 sm:space-y-4">
       {/* Top Header Section */}
       <div>
         <span className="text-[12px] font-bold text-blue-600 tracking-wider uppercase">
@@ -210,22 +224,22 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
         <h1 className="text-2xl sm:text-[28px] font-bold text-slate-900 tracking-tight mt-0.5">
           รายชื่อผู้ป่วยเด็ก
         </h1>
-        <p className="text-slate-500 text-[13px] mt-1">
+        <p className="text-slate-500 text-[12px] sm:text-[13px] mt-1">
           แสดงเฉพาะผู้ป่วยในแผนกเด็ก และรวม Temporary Patient โดยไม่สร้าง HN ซ้ำ
         </p>
       </div>
 
       {/* 3 Summary Banner Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4">
         {/* Card 1: ยังไม่เริ่ม */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex items-center justify-between">
           <div className="flex items-center gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-[#F97316] text-white flex items-center justify-center shrink-0 shadow-xs">
               <Calendar className="w-5 h-5" />
             </div>
-            <div className="text-2xl font-bold text-slate-900 leading-none">{counts.notStarted}</div>
+            <div className="text-[18px] sm:text-2xl font-bold text-slate-900 leading-none">{counts.notStarted}</div>
           </div>
-          <div className="text-[13px] text-slate-500 font-medium">ยังไม่เริ่ม</div>
+          <div className="text-[12px] sm:text-[13px] text-slate-500 font-medium">ยังไม่เริ่ม</div>
         </div>
 
         {/* Card 2: อยู่ระหว่างติดตาม */}
@@ -234,9 +248,9 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
             <div className="w-10 h-10 rounded-xl bg-[#0070F3] text-white flex items-center justify-center shrink-0 shadow-xs">
               <Activity className="w-5 h-5" />
             </div>
-            <div className="text-2xl font-bold text-slate-900 leading-none">{counts.tracking}</div>
+            <div className="text-[18px] sm:text-2xl font-bold text-slate-900 leading-none">{counts.tracking}</div>
           </div>
-          <div className="text-[13px] text-slate-500 font-medium">อยู่ระหว่างติดตาม</div>
+          <div className="text-[12px] sm:text-[13px] text-slate-500 font-medium">อยู่ระหว่างติดตาม</div>
         </div>
 
         {/* Card 3: สิ้นสุดการติดตาม */}
@@ -245,14 +259,14 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
             <div className="w-10 h-10 rounded-xl bg-[#10B981] text-white flex items-center justify-center shrink-0 shadow-xs">
               <FileText className="w-5 h-5" />
             </div>
-            <div className="text-2xl font-bold text-slate-900 leading-none">{counts.ended}</div>
+            <div className="text-[18px] sm:text-2xl font-bold text-slate-900 leading-none">{counts.ended}</div>
           </div>
-          <div className="text-[13px] text-slate-500 font-medium">สิ้นสุดการติดตาม</div>
+          <div className="text-[12px] sm:text-[13px] text-slate-500 font-medium">สิ้นสุดการติดตาม</div>
         </div>
       </div>
 
       {/* Tabs Navigation Card */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs px-5 py-3 flex items-center gap-8 text-[14px]">
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs px-3 sm:px-5 py-3 flex flex-wrap items-center gap-x-4 sm:gap-x-8 gap-y-4 text-[13px] sm:text-[14px]">
         <button
           onClick={() => setActiveTab('all')}
           className={`pb-1 font-bold transition-colors relative cursor-pointer ${activeTab === 'all'
@@ -274,24 +288,25 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
       </div>
 
       {/* Search and Action Bar Card */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 flex flex-col sm:flex-row sm:flex-wrap items-center justify-between gap-4">
         {/* Search Input Box */}
-        <div className="relative w-full sm:w-80">
+        <div className="relative w-full sm:w-80 min-w-0 sm:max-w-full">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="ค้นหาชื่อ / HN / เตียง"
-            className="pl-9 pr-4 py-2 w-full rounded-xl border border-slate-200 text-[14px] bg-white focus:outline-none focus:border-blue-500 transition-all"
+            className="search-input pl-9 pr-4 py-2 w-full rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-blue-500 transition-all"
           />
         </div>
 
         {/* Action Button (Visible on All Patients tab) */}
-        <div className="flex items-center gap-2">
+        {activeTab === 'all' && (
+        <div className="grid w-full grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-2 sm:w-auto sm:flex sm:flex-wrap sm:items-center sm:justify-end">
         <button
           onClick={() => setIsRegisterOpen(true)}
-          className="bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-[14px] px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-2xs cursor-pointer"
+          className="min-w-0 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-[13px] sm:text-[14px] px-3 sm:px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-2xs cursor-pointer"
         >
           <span>+ ลงทะเบียนผู้ป่วย</span>
         </button>
@@ -299,48 +314,59 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
           <button
             disabled={!Object.values(selectedRows).some(Boolean)}
             onClick={() => setIsGroupModalOpen(true)}
-            className="bg-[#1E58E6] hover:bg-blue-700 text-white font-bold text-[14px] px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-xs cursor-pointer transition-all active:scale-95 shrink-0"
+            className="min-w-0 bg-[#1E58E6] hover:bg-blue-700 text-white font-bold text-[13px] sm:text-[14px] px-3 sm:px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-xs cursor-pointer transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Users className="w-4 h-4 stroke-[2.2]" />
+            <Users className="w-4 h-4 shrink-0 stroke-[2.2]" />
             <span>สร้างกลุ่มผู้ป่วยติดตาม</span>
           </button>
         )}
         </div>
+        )}
       </div>
 
       {/* Main Patients Data Table Card */}
+      {careError && careRemovalIds === null && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-700">{careError}</p>}
+      {careMessage && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12px] text-emerald-800">{careMessage}</p>}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        <div
-          ref={tableContainerRef}
-          onMouseDown={handleMouseDown}
-          onMouseLeave={handleMouseLeave}
-          onMouseUp={handleMouseUp}
-          onMouseMove={handleMouseMove}
-          className={`overflow-x-auto max-w-full custom-scrollbar select-none cursor-grab ${
-            isDragging ? 'cursor-grabbing' : ''
-          }`}
+        <TableScroll
+          tabIndex={0}
+          role="region"
+          aria-label="ตารางผู้ป่วย เลื่อนแนวนอนเพื่อดูคอลัมน์เพิ่มเติม"
+          className="overflow-x-auto max-w-full custom-scrollbar"
         >
-          <table className={`w-full text-left border-collapse whitespace-nowrap ${activeTab === 'all' ? 'min-w-[1280px]' : 'min-w-[1180px]'}`}>
+          <table className={`responsive-table w-full table-fixed text-left border-collapse whitespace-normal break-words ${activeTab === 'all' ? 'min-w-[980px]' : 'min-w-[1100px]'}`}>
+            <colgroup>
+              {activeTab === 'all' && <col className="w-12" />}
+              <col /><col /><col />
+              <col className="w-[28%]" />
+              <col /><col className="w-[180px]" />
+              {activeTab === 'my_patients' && <col className="w-[190px]" />}
+            </colgroup>
             <thead>
-              <tr className="bg-slate-50/50 border-b border-slate-100 text-[13px] font-bold text-slate-700">
+              <tr className="bg-slate-50/50 border-b border-slate-100 text-[12px] sm:text-[13px] font-bold text-slate-700">
                 {activeTab === 'all' && <th className="py-3.5 px-4 w-10 text-center"></th>}
                 <th className="py-3.5 px-4 text-left">ผู้ป่วย</th>
-                <th className="py-3.5 px-4">หอผู้ป่วย / เตียง</th>
-                <th className="py-3.5 px-4">ความคืบหน้า</th>
-                <th className="py-3.5 px-4">IV SITE ทั้งหมด</th>
-                <th className="py-3.5 px-4 text-center">ผล AI ล่าสุด INFILTRATION</th>
-                <th className="py-3.5 px-4 text-center">ผล AI ล่าสุด PHLEBITIS</th>
-                <th className="py-3.5 px-4">ผู้ดูแลคนไข้วันนี้</th>
-                <th className="py-3.5 px-4 text-center">ระดับความเชื่อมั่น ของ AI ล่าสุด</th>
-                <th className="py-3.5 px-4 text-center">การดำเนินการ</th>
+                <th className="py-3.5 px-4 text-center">หอผู้ป่วย / เตียง</th>
+                <th className="py-3.5 px-4 text-center">ความคืบหน้า</th>
+                <th className="py-3.5 px-4 text-center">ผล AI ล่าสุด</th>
+                <th className="py-3.5 px-4 text-center">ผู้ดูแลคนไข้วันนี้</th>
+                <th className="table-actions py-3.5 px-4 text-center">การดำเนินการ</th>
+                {activeTab === 'my_patients' && <th className="table-actions py-3.5 px-4 text-center">นำออกจากการดูแล</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-[14px]">
-              {(activeTab === 'my_patients'
-                ? myRows
-                : filteredRows
-              ).map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50/50 transition-colors">
+            <tbody className="divide-y divide-slate-100">
+              {displayedRows.map((row) => (
+                <tr
+                  key={row.id}
+                  className="hover:bg-slate-50/50 transition-colors cursor-pointer"
+                  onClick={(event) => {
+                    if (
+                      !(event.target as HTMLElement).closest('button, a, input, select, textarea')
+                    ) {
+                      openRow(row);
+                    }
+                  }}
+                >
                   {/* Custom Checkbox (Only on All Patients tab) */}
                   {activeTab === 'all' && (
                     <td className="py-4 px-4 text-center">
@@ -356,14 +382,14 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
                   {/* Patient Info */}
                   <td className="py-4 px-4">
                     <button
-                      onClick={() => !draggedFar && openRow(row)}
+                      onClick={() => openRow(row)}
                       className="text-left font-bold text-slate-900 hover:text-[#1E58E6] hover:underline cursor-pointer"
                     >
                       {row.name}
                     </button>
-                    <div className="text-[12px] text-slate-400 font-normal mt-0.5">{row.hnAn}</div>
+                    <div className="table-text-secondary text-slate-400 font-normal mt-0.5">{row.hnAn}</div>
                     {row.hisConfirmed && (
-                      <span className="inline-flex items-center gap-1.5 bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] px-2.5 py-0.5 rounded-full text-[11px] font-medium mt-1.5 shadow-2xs">
+                      <span className="inline-flex items-center gap-1.5 bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] px-2.5 py-0.5 rounded-full table-text-secondary font-medium mt-1.5 shadow-2xs">
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] stroke-[2.5]" />
                         <span>ยืนยันจาก HIS</span>
                       </span>
@@ -371,16 +397,16 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
                   </td>
 
                   {/* Ward / Bed */}
-                  <td className="py-4 px-4">
+                  <td className="py-4 px-4 text-center">
                     <div className="font-bold text-slate-900">{row.room}</div>
-                    <div className="text-[12px] text-slate-400 font-normal mt-0.5">{row.bed}</div>
+                    <div className="table-text-secondary text-slate-400 font-normal mt-0.5">{row.bed}</div>
                   </td>
 
                   {/* Progress */}
-                  <td className="py-4 px-4">
+                  <td className="py-4 px-4 text-center">
                     <div className="font-bold text-slate-900">{row.progress}</div>
                     <div
-                      className={`text-[12px] font-medium mt-0.5 ${
+                      className={`table-text-secondary font-medium mt-0.5 ${
                         row.roundText.includes('รอบ 0') ? 'text-slate-400 font-normal' : 'text-[#2563EB]'
                       }`}
                     >
@@ -388,49 +414,43 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
                     </div>
                   </td>
 
-                  {/* IV Site Count */}
-                  <td className="py-4 px-4">
-                    <div
-                      className={`text-[13px] ${
-                        row.ivSiteText.includes('ยังไม่มี')
-                          ? 'text-slate-400 font-normal'
-                          : 'font-bold text-slate-800'
-                      }`}
-                    >
-                      {row.ivSiteText}
-                    </div>
-                  </td>
-
-                  {/* AI Latest Result: INFILTRATION */}
+                  {/* Both conditions share one column; each result keeps its label. */}
                   <td className="py-4 px-4 text-center">
+                    {row.infStatus === 'none' && row.phleStatus === 'none' ? (
+                      <div className="table-text-secondary text-slate-400 font-normal leading-snug">
+                        {row.source.sites.some((site) => site.id < 0)
+                          ? 'ยังไม่มีผลวิเคราะห์ (ข้อมูลตัวอย่าง)'
+                          : <>ยังไม่เริ่ม<br />ยังไม่สร้างกำหนดรอบตรวจ</>}
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center gap-2">
+                        <div>
                     {row.infStatus === 'none' && (
-                      <div className="text-[12px] text-slate-400 font-normal leading-snug">
+                      <div className="table-text-secondary text-slate-400 font-normal leading-snug">
                         ยังไม่เริ่ม
                         <br />
                         ยังไม่สร้างกำหนดรอบตรวจ
                       </div>
                     )}
                     {row.infStatus === 'normal' && (
-                      <span className="bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] px-3.5 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-2 shadow-2xs">
+                      <span className="bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] px-3.5 py-1.5 rounded-full table-text-secondary font-semibold inline-flex items-center gap-2 shadow-2xs">
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] stroke-[2]" />
                         <span>Infiltration ไม่พบข้อสังเกต</span>
                       </span>
                     )}
                     {row.infStatus === 'review_blue' && (
                       <button
-                        onClick={() => !draggedFar && openRow(row)}
-                        className="bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] hover:bg-[#DBEAFE] px-3.5 py-1.5 rounded-full text-[12px] font-bold inline-flex items-center gap-2 transition-all shadow-2xs cursor-pointer"
+                        onClick={() => openRow(row)}
+                        className="bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] hover:bg-[#DBEAFE] px-3.5 py-1.5 rounded-full table-text-secondary font-bold inline-flex items-center gap-2 transition-all shadow-2xs cursor-pointer"
                       >
                         <Sparkles className="w-3.5 h-3.5 text-[#2563EB] stroke-[2]" />
                         <span>Infiltration ควรตรวจสอบ</span>
                       </button>
                     )}
-                  </td>
-
-                  {/* AI Latest Result: PHLEBITIS */}
-                  <td className="py-4 px-4 text-center">
+                        </div>
+                        <div>
                     {row.phleStatus === 'none' && (
-                      <div className="text-[12px] text-slate-400 font-normal leading-snug">
+                      <div className="table-text-secondary text-slate-400 font-normal leading-snug">
                         ยังไม่เริ่ม
                         <br />
                         ยังไม่สร้างกำหนดรอบตรวจ
@@ -438,86 +458,108 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
                     )}
                     {row.phleStatus === 'review_red' && (
                       <button
-                        onClick={() => !draggedFar && openRow(row)}
-                        className="bg-[#FEF2F2] text-[#DC2626] border border-[#FCA5A5] hover:bg-[#FEE2E2] px-3.5 py-1.5 rounded-full text-[12px] font-bold inline-flex items-center gap-2 transition-all shadow-2xs cursor-pointer"
+                        onClick={() => openRow(row)}
+                        className="bg-[#FEF2F2] text-[#DC2626] border border-[#FCA5A5] hover:bg-[#FEE2E2] px-3.5 py-1.5 rounded-full table-text-secondary font-bold inline-flex items-center gap-2 transition-all shadow-2xs cursor-pointer"
                       >
                         <PhlebitisIcon className="w-3.5 h-3.5 text-[#DC2626]" />
                         <span>Phlebitis ควรตรวจสอบ</span>
                       </button>
                     )}
                     {row.phleStatus === 'normal' && (
-                      <span className="bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] px-3.5 py-1.5 rounded-full text-[12px] font-semibold inline-flex items-center gap-2 shadow-2xs">
+                      <span className="bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] px-3.5 py-1.5 rounded-full table-text-secondary font-semibold inline-flex items-center gap-2 shadow-2xs">
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] stroke-[2]" />
                         <span>Phlebitis ไม่พบข้อสังเกต</span>
                       </span>
                     )}
-                  </td>
-
-                  {/* ผู้ดูแลคนไข้วันนี้ */}
-                  <td className="py-4 px-4">
-                    {row.caregiver === 'ไม่มีผู้รับผิดชอบ' ? (
-                      <div className="text-[13px] text-slate-400 font-normal">ไม่มีผู้รับผิดชอบ</div>
-                    ) : (
-                      <div>
-                        <div className="font-bold text-slate-900 text-[13.5px]">{row.caregiver}</div>
-                        <div className="text-[12px] text-slate-400 font-normal mt-0.5">{row.caregiverRole || 'NICU Nurse'}</div>
+                        </div>
                       </div>
                     )}
                   </td>
 
-                  {/* ระดับความเชื่อมั่น ของ AI ล่าสุด */}
+                  {/* ผู้ดูแลคนไข้วันนี้ */}
                   <td className="py-4 px-4 text-center">
-                    {row.confidence === 'รอตรวจสอบ' ? (
-                      <div className="text-[13px] text-slate-400 font-normal">รอตรวจสอบ</div>
+                    {row.caregiver === 'ไม่มีผู้รับผิดชอบ' ? (
+                      <div className="table-text-main text-slate-400 font-normal">ไม่มีผู้รับผิดชอบ</div>
                     ) : (
                       <div>
-                        <div className="font-bold text-blue-600 text-[14px]">{row.confidence}</div>
-                        <div className="text-[11.5px] text-blue-500 font-normal mt-0.5">{row.confidenceTime}</div>
+                        <div className="font-bold text-slate-900 table-text-main">{row.caregiver}</div>
+                        <div className="table-text-secondary text-slate-400 font-normal mt-0.5">{row.caregiverRole || 'NICU Nurse'}</div>
                       </div>
                     )}
                   </td>
 
                   {/* การดำเนินการ */}
-                  <td className="py-4 px-4 text-center">
+                  <td className="table-actions py-4 px-4 text-center">
+                    <div className="flex flex-col items-center gap-2">
                     {row.actionType === 'add_first' ? (
                       <button
                         onClick={() => {
-                          if (!draggedFar) {
-                            if (onAddFirstIvSite) {
-                              onAddFirstIvSite(selectPatient(row.source));
-                            } else {
-                              setStartMonitoringPatient(row);
-                            }
+                          if (onAddFirstIvSite) {
+                            onAddFirstIvSite(selectPatient(row.source));
+                          } else {
+                            setStartMonitoringPatient(row);
                           }
                         }}
-                        className="bg-[#1E58E6] hover:bg-blue-700 text-white font-bold text-[13px] px-3.5 py-1.5 rounded-lg transition-all shadow-xs cursor-pointer"
+                        className="w-[148px] h-9 bg-[#1E58E6] hover:bg-blue-700 text-white font-bold table-text-main px-3.5 py-1.5 rounded-lg transition-all shadow-xs cursor-pointer"
                       >
                         {row.actionText}
                       </button>
                     ) : (
                       <button
-                        onClick={() => !draggedFar && openRow(row)}
-                        className="border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium text-[13px] px-3.5 py-1.5 rounded-lg transition-all shadow-2xs cursor-pointer"
+                        onClick={() => openRow(row)}
+                        className="border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-medium table-text-main px-3.5 py-1.5 rounded-lg transition-all shadow-2xs cursor-pointer"
                       >
                         {row.actionText}
                       </button>
                     )}
+                    </div>
                   </td>
+                  {activeTab === 'my_patients' && (
+                    <td className="table-actions py-4 px-4 text-center">
+                      <button
+                        type="button"
+                        disabled={removingAll}
+                        aria-label={`นำ ${row.name} ออกจากการดูแล`}
+                        title={`นำ ${row.name} ออกจากการดูแล`}
+                        onClick={() => {
+                          setCareError(null);
+                          setCareRemovalKind('single');
+                          setCareRemovalIds([row.source.id]);
+                        }}
+                        className="inline-flex items-center justify-center h-9 w-9 rounded-lg text-red-600 hover:bg-red-50 hover:text-red-700 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <Trash2 aria-hidden="true" className="h-5 w-5 shrink-0" />
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
 
         {/* Table Pagination Footer */}
-        <div className="p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <div className="p-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
           <div>
-            {patients.loading ? 'กำลังโหลด...' : patients.error ? <span className="text-red-600">{patients.error}</span> : `ทั้งหมด ${filteredRows.length} รายการ`}
+            {patients.loading ? 'กำลังโหลด...' : patients.error ? <span className="text-red-600">{patients.error}</span> : `ทั้งหมด ${displayedRows.length} รายการ`}
           </div>
+
         </div>
       </div>
-      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 flex items-center gap-4 text-blue-950 mt-6">
-        <svg width="64" height="64" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
+      <div className="flex justify-end">
+          {activeTab === 'my_patients' && (
+            <button
+              type="button"
+              disabled={!myRows.length || removingAll}
+              onClick={() => { setCareError(null); setCareRemovalKind('all'); setCareRemovalIds(myRows.map((row) => row.source.id)); }}
+              className="ml-auto text-right text-[12px] sm:text-[14px] font-normal text-red-600 hover:text-red-700 hover:underline cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              นำออกจากการดูแลทั้งหมด
+            </button>
+          )}
+      </div>
+      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-3 sm:p-4 flex items-start sm:items-center gap-3 sm:gap-4 text-blue-950">
+        <svg width="64" height="64" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-10 h-10 sm:w-16 sm:h-16 shrink-0">
           <path
             d="M22.75 11.375L32.2292 15.1074V22.0391C32.2292 28.4375 28.2006 33.1297 22.75 35.6891C17.2995 33.1297 13.2709 28.4375 13.2709 22.0391V15.1074L22.75 11.375Z"
             stroke="#0369A1"
@@ -533,7 +575,7 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
             strokeLinejoin="round"
           />
         </svg>
-        <div className="text-[14px]">
+        <div className="min-w-0 text-[12px] sm:text-[14px] leading-relaxed">
           <div className="font-bold text-blue-900">
             AI เป็นเครื่องมือสนับสนุนการตรวจสอบภาพ
           </div>
@@ -542,6 +584,38 @@ export const PediatricPatients: React.FC<PediatricPatientsProps> = ({
           </p>
         </div>
       </div>
+
+      <dialog
+        ref={careDialogRef}
+        aria-labelledby="remove-care-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          if (!removingAll) setCareRemovalIds(null);
+        }}
+        className="modal-panel m-auto w-[calc(100%_-_2rem)] max-w-[480px] max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-4 sm:p-6 space-y-4 border border-slate-200 shadow-2xl backdrop:bg-slate-900/60"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <h2 id="remove-care-title" className="text-[14px] sm:text-lg font-bold text-slate-900">{careRemovalKind === 'single' ? 'นำผู้ป่วยออกจากการดูแล?' : 'นำผู้ป่วยออกจากการดูแลทั้งหมด?'}</h2>
+          <button type="button" aria-label="ปิด" disabled={removingAll} onClick={() => setCareRemovalIds(null)} className="text-slate-500 cursor-pointer disabled:opacity-50">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+        <p className="text-[12px] sm:text-[14px] leading-relaxed text-slate-600">
+          {careRemovalKind === 'single'
+            ? `ยืนยันนำ ${careRemovalPatient?.full_name ?? 'ผู้ป่วยรายนี้'} (HN ${careRemovalPatient?.hn ?? '-'}) ออกจาก “ผู้ป่วยเด็กที่ฉันดูแล” ใช่หรือไม่?`
+            : `ยืนยันนำผู้ป่วย ${careRemovalIds?.length ?? 0} ราย ออกจาก “ผู้ป่วยเด็กที่ฉันดูแล” ทั้งหมดใช่หรือไม่?`}
+        </p>
+        <p className="rounded-xl bg-blue-50 p-3 text-[12px] sm:text-[13px] text-blue-800">
+          ข้อมูลผู้ป่วย IV Site ภาพ ผลวิเคราะห์ และประวัติที่บันทึกไว้ยังอยู่ครบ สามารถเลือกกลับมาดูแลได้จากรายการผู้ป่วยทั้งหมด
+        </p>
+        {careError && <p role="alert" className="text-[12px] text-red-600">{careError}</p>}
+        <div className="modal-actions flex justify-end gap-2 pt-2">
+          <button type="button" disabled={removingAll} onClick={() => setCareRemovalIds(null)} className="rounded-lg border border-slate-200 px-4 py-2 text-[12px] sm:text-[13px] font-semibold text-slate-700 cursor-pointer disabled:opacity-50">ยกเลิก</button>
+          <button type="button" aria-label={careRemovalKind === 'single' ? 'ยืนยันนำผู้ป่วยออกจากการดูแล' : 'ยืนยันนำผู้ป่วยทั้งหมดออกจากการดูแล'} disabled={removingAll || !careRemovalIds?.length} onClick={removeAllFromMyCare} className="rounded-lg bg-red-600 hover:bg-red-700 px-4 py-2 text-[12px] sm:text-[13px] font-semibold text-white cursor-pointer disabled:opacity-50">
+            {removingAll ? 'กำลังนำออก...' : careRemovalKind === 'single' ? 'ยืนยันนำออก' : <><span className="sm:hidden whitespace-nowrap">นำออกทั้งหมด</span><span className="hidden sm:inline">ยืนยันนำออกทั้งหมด</span></>}
+          </button>
+        </div>
+      </dialog>
 
       {isRegisterOpen && (
         <RegisterPatientModal

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, UserPlus } from 'lucide-react';
+import { X, UserPlus, ChevronDown } from 'lucide-react';
 import { api, ApiError } from '../api/client';
 import type { Patient } from '../api/types';
 
@@ -17,17 +17,12 @@ export const RegisterPatientModal: React.FC<RegisterPatientModalProps> = ({ onCl
     hn: '',
     an: '',
     full_name: '',
-    gender: '',
-    birth_date: '',
-    weight_kg: '',
-    diagnosis: '',
-    ward: 'PICU',
+    ward: 'ward7',
     room: '',
     bed: ''
   });
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
 
@@ -41,11 +36,7 @@ export const RegisterPatientModal: React.FC<RegisterPatientModalProps> = ({ onCl
         hn: form.hn.trim() || null,
         an: form.an.trim() || null,
         full_name: form.full_name.trim() || null,
-        gender: form.gender,
-        birth_date: form.birth_date || null,
-        weight_kg: form.weight_kg ? Number(form.weight_kg) : null,
-        diagnosis: form.diagnosis.trim() || null,
-        ward: form.ward.trim() || 'PICU',
+        ward: form.ward,
         room: form.room.trim(),
         bed: form.bed.trim() || null
       });
@@ -61,7 +52,7 @@ export const RegisterPatientModal: React.FC<RegisterPatientModalProps> = ({ onCl
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
       <form
         onSubmit={handleSubmit}
-        className="bg-white rounded-3xl max-w-[640px] w-full p-6 sm:p-7 space-y-5 shadow-2xl relative border border-slate-100 max-h-[92vh] overflow-y-auto"
+        className="modal-panel bg-white rounded-3xl max-w-[640px] w-full p-6 sm:p-7 space-y-5 shadow-2xl relative border border-slate-100 max-h-[92dvh] overflow-y-auto"
       >
         <button
           type="button"
@@ -73,7 +64,7 @@ export const RegisterPatientModal: React.FC<RegisterPatientModalProps> = ({ onCl
         <div>
           <span className="text-[11px] font-bold text-[#1E58E6] tracking-wider uppercase block">PEDIVEINCARE AI</span>
           <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-0.5">ลงทะเบียนผู้ป่วยเด็ก</h2>
-          <p className="text-slate-500 text-[13px] mt-0.5">ต้องกรอกเฉพาะห้องและเพศ · ช่องอื่นเว้นว่างได้</p>
+          <p className="text-slate-500 text-[13px] mt-0.5">ต้องกรอกเฉพาะห้อง · ช่องอื่นเว้นว่างได้</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px]">
@@ -95,29 +86,16 @@ export const RegisterPatientModal: React.FC<RegisterPatientModalProps> = ({ onCl
             <input value={form.full_name} onChange={set('full_name')} placeholder="ไม่บังคับ" className={inputClass} />
           </label>
           <label className="space-y-1.5">
-            <span className="font-semibold text-slate-700">เพศ *</span>
-            <select required value={form.gender} onChange={set('gender')} className={inputClass}>
-              <option value="" disabled>เลือกเพศ</option>
-              <option value="male">ชาย</option>
-              <option value="female">หญิง</option>
-              <option value="other">อื่นๆ</option>
-            </select>
-          </label>
-          <label className="space-y-1.5">
-            <span className="font-semibold text-slate-700">วันเกิด</span>
-            <input type="date" value={form.birth_date} onChange={set('birth_date')} className={inputClass} />
-          </label>
-          <label className="space-y-1.5">
-            <span className="font-semibold text-slate-700">น้ำหนัก (กก.)</span>
-            <input type="number" step="0.1" min="0" value={form.weight_kg} onChange={set('weight_kg')} className={inputClass} />
-          </label>
-          <label className="space-y-1.5">
-            <span className="font-semibold text-slate-700">การวินิจฉัย</span>
-            <input value={form.diagnosis} onChange={set('diagnosis')} className={inputClass} />
-          </label>
-          <label className="space-y-1.5">
             <span className="font-semibold text-slate-700">หอผู้ป่วย</span>
-            <input value={form.ward} onChange={set('ward')} className={inputClass} />
+            <div className="relative">
+              <select value={form.ward} onChange={set('ward')} className={`${inputClass} appearance-none pr-11 bg-white cursor-pointer`}>
+                <option value="ward7">ward7</option>
+                <option value="ward8">ward8</option>
+                <option value="ward9">ward9</option>
+                <option value="ward6B">ward6B</option>
+              </select>
+              <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-700" />
+            </div>
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1.5">
@@ -135,7 +113,7 @@ export const RegisterPatientModal: React.FC<RegisterPatientModalProps> = ({ onCl
           <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[13px] font-medium text-red-700">{error}</div>
         )}
 
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="modal-actions flex flex-wrap items-center justify-end gap-3 pt-2">
           <button
             type="button"
             onClick={onClose}

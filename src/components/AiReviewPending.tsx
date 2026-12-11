@@ -1,3 +1,5 @@
+import { InspectionFilter } from './InspectionFilter';
+import { TableScroll } from './TableScroll';
 import React, { useState } from 'react';
 import { AiReviewDetailModal } from './AiReviewDetailModal';
 import { api } from '../api/client';
@@ -72,7 +74,7 @@ export const AiReviewPending: React.FC<AiReviewPendingProps> = () => {
   });
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-2 sm:space-y-4">
       {/* Top Header Section */}
       <div>
         <span className="text-[12px] font-bold text-blue-600 tracking-wide uppercase">
@@ -81,20 +83,20 @@ export const AiReviewPending: React.FC<AiReviewPendingProps> = () => {
         <h1 className="text-2xl sm:text-[28px] font-bold text-slate-900 tracking-tight mt-0.5">
           รายการผล AI ที่รอการทบทวน
         </h1>
-        <p className="text-slate-500 text-[13px] mt-1">
+        <p className="text-slate-500 text-[12px] sm:text-[13px] mt-1">
           แสดงผลแยกตาม Infiltration และ Phlebitis โดยผลจาก AI เป็นข้อมูลสนับสนุนและไม่ใช่การวินิจฉัย
         </p>
       </div>
 
       {/* 2 Metric Summary Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
         {/* Card 1: INFILTRATION */}
         <div className="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex items-center justify-between">
           <div className="flex items-center gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-[#0086FF] text-white flex items-center justify-center shrink-0 shadow-xs">
               <Droplet className="w-5 h-5 fill-white" />
             </div>
-            <div className="text-2xl font-bold text-slate-900 leading-none">
+            <div className="text-[18px] sm:text-2xl font-bold text-slate-900 leading-none">
               {reviewItems.filter((i) => i.type === 'infiltration').length}
             </div>
           </div>
@@ -114,7 +116,7 @@ export const AiReviewPending: React.FC<AiReviewPendingProps> = () => {
             <div className="w-10 h-10 rounded-xl bg-[#EF4444] text-white flex items-center justify-center shrink-0 shadow-xs">
               <PhlebitisIcon className="w-5 h-5 text-white" />
             </div>
-            <div className="text-2xl font-bold text-slate-900 leading-none">
+            <div className="text-[18px] sm:text-2xl font-bold text-slate-900 leading-none">
               {reviewItems.filter((i) => i.type === 'phlebitis').length}
             </div>
           </div>
@@ -130,57 +132,58 @@ export const AiReviewPending: React.FC<AiReviewPendingProps> = () => {
       </div>
 
       {/* Search & Filter Control Bar Card */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 flex flex-col sm:flex-row sm:flex-wrap items-center justify-between gap-4">
         {/* Search Bar */}
-        <div className="relative w-full sm:w-80">
+        <div className="relative w-full sm:w-80 min-w-0 sm:max-w-full">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="ค้นหาชื่อ / HN / AN / Ward / เตียง"
-            className="pl-9 pr-4 py-2 w-full rounded-xl border border-slate-200 text-[14px] bg-white focus:outline-none focus:border-blue-500 transition-all"
+            className="search-input pl-9 pr-4 py-2 w-full rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-blue-500 transition-all"
           />
         </div>
 
         {/* Dropdown Filter */}
-        <div className="flex items-center gap-2 text-[14px] text-slate-600 self-end sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 text-[12px] sm:text-[14px] text-slate-600 self-end sm:self-auto">
           <span>สถานะ:</span>
-          <select
+          <InspectionFilter
             value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-[14px] font-semibold text-slate-800 focus:outline-none focus:border-blue-500 cursor-pointer"
-          >
-            <option value="all">ทั้งหมด</option>
-            <option value="infiltration">INFILTRATION</option>
-            <option value="phlebitis">PHLEBITIS</option>
-          </select>
+            onChange={setTypeFilter}
+            labelText="กรองประเภทผล"
+            options={[
+              ['all', 'ทั้งหมด'],
+              ['infiltration', 'INFILTRATION'],
+              ['phlebitis', 'PHLEBITIS'],
+            ]}
+          />
         </div>
       </div>
 
       {/* Main Data Table Card */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+        <TableScroll tabIndex={0} role="region" aria-label="ตารางข้อมูล เลื่อนแนวนอนเพื่อดูคอลัมน์เพิ่มเติม" className="overflow-x-auto">
+          <table className="responsive-table w-full text-left border-collapse min-w-[840px]">
             <thead>
-              <tr className="bg-slate-50/50 border-b border-slate-100 text-[14px] font-bold text-slate-700">
+              <tr className="bg-slate-50/50 border-b border-slate-100 text-[12px] sm:text-[14px] font-bold text-slate-700">
                 <th className="py-3.5 px-5">ผู้ป่วย</th>
                 <th className="py-3.5 px-4">IV SITE</th>
                 <th className="py-3.5 px-4">ประเภท</th>
                 <th className="py-3.5 px-4">สถานะความผิดปกติ</th>
                 <th className="py-3.5 px-4 text-center">ระดับความเชื่อมั่น ของ AI ล่าสุด</th>
-                <th className="py-3.5 px-5 text-right sm:text-center">การดำเนินการ</th>
+                <th className="table-actions py-3.5 px-5 text-right sm:text-center">การดำเนินการ</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-[14px]">
+            <tbody className="divide-y divide-slate-100">
               {filteredItems.map((item) => (
                 <tr key={item.id} className="hover:bg-slate-50/50 transition-colors">
                   {/* Patient Info */}
                   <td className="py-4 px-5">
                     <div className="font-bold text-slate-900">{item.patientName}</div>
-                    <div className="text-[12px] text-slate-400 font-normal mt-0.5">{item.hnAn}</div>
+                    <div className="table-text-secondary text-slate-400 font-normal mt-0.5">{item.hnAn}</div>
                     {item.hisConfirmed && (
-                      <span className="inline-flex items-center gap-1.5 bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] px-2.5 py-0.5 rounded-full text-[11px] font-medium mt-1.5 shadow-2xs">
+                      <span className="inline-flex items-center gap-1.5 bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] px-2.5 py-0.5 rounded-full table-text-secondary font-medium mt-1.5 shadow-2xs">
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#059669] stroke-[2.5]" />
                         <span>ยืนยันจาก HIS</span>
                       </span>
@@ -190,19 +193,19 @@ export const AiReviewPending: React.FC<AiReviewPendingProps> = () => {
                   {/* IV Site */}
                   <td className="py-4 px-4">
                     <div className="font-bold text-slate-900">{item.site}</div>
-                    <div className="text-[12px] text-slate-400 font-normal mt-0.5">{item.vein}</div>
-                    <div className="text-[12px] text-slate-500 font-medium mt-0.5">{item.needleNum}</div>
+                    <div className="table-text-secondary text-slate-400 font-normal mt-0.5">{item.vein}</div>
+                    <div className="table-text-secondary text-slate-500 font-medium mt-0.5">{item.needleNum}</div>
                   </td>
 
                   {/* Type Badge */}
                   <td className="py-4 px-4">
                     {item.type === 'infiltration' ? (
-                      <span className="bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] px-3.5 py-1.5 rounded-full text-[12px] font-bold inline-flex items-center gap-2 shadow-2xs">
+                      <span className="bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] px-3.5 py-1.5 rounded-full table-text-secondary font-bold inline-flex items-center gap-2 shadow-2xs">
                         <Sparkles className="w-3.5 h-3.5 text-[#2563EB] stroke-[2]" />
                         <span>{item.badgeText}</span>
                       </span>
                     ) : (
-                      <span className="bg-[#FEF2F2] text-[#DC2626] border border-[#FCA5A5] px-3.5 py-1.5 rounded-full text-[12px] font-bold inline-flex items-center gap-2 shadow-2xs">
+                      <span className="bg-[#FEF2F2] text-[#DC2626] border border-[#FCA5A5] px-3.5 py-1.5 rounded-full table-text-secondary font-bold inline-flex items-center gap-2 shadow-2xs">
                         <PhlebitisIcon className="w-3.5 h-3.5 text-[#DC2626]" />
                         <span>{item.badgeText}</span>
                       </span>
@@ -212,27 +215,27 @@ export const AiReviewPending: React.FC<AiReviewPendingProps> = () => {
                   {/* Abnormality Status */}
                   <td className="py-4 px-4">
                     <div
-                      className={`font-bold text-[14px] ${item.isAbnormalTextRed ? 'text-[#DC2626]' : 'text-slate-900'
+                      className={`font-bold table-text-main ${item.isAbnormalTextRed ? 'text-[#DC2626]' : 'text-slate-900'
                         }`}
                     >
                       {item.abnormalStatus}
                     </div>
-                    <div className="text-[12px] text-slate-400 font-normal mt-0.5">
+                    <div className="table-text-secondary text-slate-400 font-normal mt-0.5">
                       {item.reviewStatus}
                     </div>
                   </td>
 
                   {/* Confidence */}
                   <td className="py-4 px-4 text-center">
-                    <div className="font-bold text-blue-600 text-base">{item.confidence}</div>
-                    <div className="text-[11px] text-blue-500 font-medium mt-0.5">{item.time}</div>
+                    <div className="font-bold text-blue-600 table-text-main">{item.confidence}</div>
+                    <div className="table-text-secondary text-blue-500 font-medium mt-0.5">{item.time}</div>
                   </td>
 
                   {/* Actions */}
                   <td className="py-4 px-5 text-right sm:text-center">
                     <button
                       onClick={() => setSelectedReviewItem(item)}
-                      className="bg-[#1E58E6] hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-xl text-[13px] inline-flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
+                      className="bg-[#1E58E6] hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-xl table-text-main inline-flex items-center gap-1.5 shadow-xs transition-all active:scale-95 cursor-pointer"
                     >
                       <Eye className="w-4 h-4" />
                       <span>{item.buttonText}</span>
@@ -242,7 +245,7 @@ export const AiReviewPending: React.FC<AiReviewPendingProps> = () => {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
 
         {/* Table Pagination Footer */}
         <div className="p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
@@ -253,7 +256,7 @@ export const AiReviewPending: React.FC<AiReviewPendingProps> = () => {
       </div>
 
       {/* Bottom Disclaimer Banner */}
-      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 flex items-center gap-4 text-blue-950 mt-6">
+      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-3 sm:p-4 flex items-start sm:items-center gap-3 text-blue-950">
         <svg width="64" height="64" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
           <path
             d="M22.75 11.375L32.2292 15.1074V22.0391C32.2292 28.4375 28.2006 33.1297 22.75 35.6891C17.2995 33.1297 13.2709 28.4375 13.2709 22.0391V15.1074L22.75 11.375Z"
@@ -270,7 +273,7 @@ export const AiReviewPending: React.FC<AiReviewPendingProps> = () => {
             strokeLinejoin="round"
           />
         </svg>
-        <div className="text-[14px]">
+        <div className="text-[12px] sm:text-[14px]">
           <div className="font-bold text-blue-900">
             AI เป็นเครื่องมือสนับสนุนการตรวจสอบภาพ
           </div>

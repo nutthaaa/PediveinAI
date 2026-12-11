@@ -11,7 +11,7 @@ export const BDMSLogo: React.FC<BDMSLogoProps> = ({ className = '' }) => {
       <img
         src={bdmsLogoImg}
         alt="BDMS - Bangkok Dusit Medical Services"
-        className="h-10 sm:h-12 w-auto object-contain drop-shadow-sm brightness-110 contrast-105"
+        className="h-10 sm:h-12 w-auto object-contain drop-shadow-sm"
       />
     </div>
   );

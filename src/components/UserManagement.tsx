@@ -1,3 +1,4 @@
+import { InspectionFilter } from './InspectionFilter';
 import React, { useState } from 'react';
 import {
   UserPlus,
@@ -144,26 +145,26 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-2 sm:space-y-4">
       {/* ========================================================================= */}
       {/* PAGE HEADER ROW                                                           */}
       {/* ========================================================================= */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[13px] font-semibold text-[#1E58E6] tracking-tight">
+          <span className="text-[12px] sm:text-[13px] font-semibold text-[#1E58E6] tracking-tight">
             การจัดการสิทธิ์การเข้าถึง
           </span>
-          <h1 className="text-2xl sm:text-[30px] font-bold text-slate-900 tracking-tight mt-0.5">
+          <h1 className="text-[20px] sm:text-[28px] font-bold text-slate-900 tracking-tight mt-0.5">
             ผู้ใช้งานและสิทธิ์การเข้าถึง
           </h1>
-          <p className="text-[13px] text-slate-500 mt-1">
+          <p className="text-[12px] sm:text-[13px] text-slate-500 mt-1">
             กำหนดสิทธิ์ตามบทบาท หน้าที่รับผิดชอบ และขอบเขตแผนกเด็ก
           </p>
         </div>
 
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-[#1E58E6] hover:bg-blue-700 text-white rounded-xl font-medium text-[13px] shadow-xs transition-all active:scale-95 shrink-0 self-start sm:self-auto cursor-pointer"
+          className="flex items-center gap-2 px-4 py-2.5 bg-[#1E58E6] hover:bg-blue-700 text-white rounded-xl font-medium text-[12px] sm:text-[13px] shadow-xs transition-all active:scale-95 shrink-0 self-end sm:self-auto cursor-pointer"
         >
           <UserPlus className="w-4 h-4 text-white" />
           <span>เพิ่มผู้ใช้งาน</span>
@@ -173,36 +174,35 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
       {/* ========================================================================= */}
       {/* MAIN CONTAINER CARD                                                       */}
       {/* ========================================================================= */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-visible">
         {/* Card Header */}
-        <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
+        <div className="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#1E58E6] flex items-center justify-center shrink-0 shadow-xs">
               <UserCheck className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div>
-              <h2 className="text-[17px] font-bold text-slate-900 leading-snug">
+              <h2 className="text-[14px] sm:text-[17px] font-bold text-slate-900 leading-snug">
                 เจ้าหน้าที่ในระบบ
               </h2>
-              <p className="text-[13px] text-slate-400 font-normal mt-0.5">
+              <p className="text-[12px] sm:text-[13px] text-slate-400 font-normal mt-0.5">
                 เปรียบเทียบผลรายเดือนและเรียกดูรายงานเดิมได้
               </p>
             </div>
           </div>
 
           {/* Filter Dropdown & Search */}
-          <div className="flex items-center gap-3 self-end sm:self-auto">
-            <div className="flex items-center gap-2 text-[13px] text-slate-600">
+          <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto max-w-full">
+            <div className="flex flex-wrap justify-end items-center gap-2 text-[12px] sm:text-[13px] text-slate-600">
               <span className="text-slate-500 font-medium">สถานะในระบบ</span>
-              <select
+              <InspectionFilter
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-[13px] font-medium text-slate-700 focus:outline-none focus:border-blue-500 transition-all cursor-pointer"
-              >
-                <option value="all">ทั้งหมด</option>
-                <option value="active">เปิดใช้งาน</option>
-                <option value="mfa">ผ่าน MFA แล้ว</option>
-              </select>
+                onChange={setStatusFilter}
+                labelText="กรองสถานะผู้ใช้งาน"
+                options={[
+                  ['all', 'ทั้งหมด'], ['active', 'เปิดใช้งาน'], ['mfa', 'ผ่าน MFA แล้ว'],
+                ]}
+              />
             </div>
           </div>
         </div>
@@ -213,15 +213,15 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
             filteredUsers.map((user) => (
               <div
                 key={user.id}
-                className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/50 transition-colors"
+                className="p-4 sm:p-5 flex flex-col xl:flex-row xl:flex-wrap xl:items-center justify-between gap-2.5 xl:gap-4 hover:bg-slate-50/50 transition-colors"
               >
                 {/* User Identity Column */}
-                <div className="flex items-center gap-4 min-w-[260px]">
-                  <div className="w-11 h-11 rounded-full bg-blue-100 text-[#1E58E6] font-bold text-[14px] flex items-center justify-center shrink-0 shadow-2xs">
+                <div className="flex items-center gap-3 min-w-0 xl:basis-[260px]">
+                  <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-blue-100 text-[#1E58E6] font-bold text-[12px] sm:text-[14px] flex items-center justify-center shrink-0 shadow-2xs">
                     {user.avatarText}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="text-[15px] font-bold text-slate-900 leading-snug truncate">
+                    <h3 className="text-[12px] sm:text-[15px] font-bold text-slate-900 leading-snug truncate">
                       {user.name}
                     </h3>
                     <p className="text-[12px] text-slate-400 font-normal mt-0.5 truncate">
@@ -231,8 +231,8 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
                 </div>
 
                 {/* Role & Scope Column */}
-                <div className="min-w-[200px]">
-                  <h4 className="text-[14px] font-bold text-slate-800 leading-tight">
+                <div className="min-w-0 pl-12 sm:pl-14 xl:pl-0 xl:basis-[200px] flex flex-wrap items-baseline gap-x-2 xl:block">
+                  <h4 className="text-[12px] sm:text-[14px] font-bold text-slate-800 leading-tight">
                     {user.role}
                   </h4>
                   <p className="text-[12px] text-slate-400 font-normal mt-0.5">
@@ -241,9 +241,9 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
                 </div>
 
                 {/* MFA Badge Column */}
-                <div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E6F9F0] border border-[#A7F3D0] text-[#047857] rounded-full text-[12px] font-semibold">
-                    <Lock className="w-3.5 h-3.5 text-[#10B981]" />
+                <div className="min-w-0 pl-12 sm:pl-14 xl:pl-0">
+                  <span className="inline-flex max-w-full items-center gap-1.5 px-2.5 py-1 bg-[#E6F9F0] border border-[#A7F3D0] text-[#047857] rounded-full text-[12px] font-semibold">
+                    <Lock className="w-3.5 h-3.5 shrink-0 text-[#10B981]" />
                     <span>
                       {user.status === 'inactive' ? 'ปิดการใช้งานบัญชี' : user.mfaEnabled ? 'เปิดใช้งานการยืนยันตัวตนหลายปัจจัย (MFA)' : `ชื่อผู้ใช้: ${user.username}`}
                     </span>
@@ -251,10 +251,10 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
                 </div>
 
                 {/* Action Button */}
-                <div className="shrink-0 self-end md:self-auto">
+                <div className="shrink-0 self-end xl:self-auto">
                   <button
                     onClick={() => setEditingUser(user)}
-                    className="px-3.5 py-1.5 border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-lg text-[13px] font-medium transition-all active:scale-95 cursor-pointer"
+                    className="px-3.5 py-1.5 border border-slate-200 hover:bg-slate-100 text-slate-700 rounded-lg text-[12px] sm:text-[13px] font-medium transition-all active:scale-95 cursor-pointer"
                   >
                     แก้ไขข้อมูลผู้ใช้งาน
                   </button>
@@ -262,14 +262,14 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
               </div>
             ))
           ) : (
-            <div className="p-12 text-center text-slate-400 text-[14px]">
+            <div className="p-12 text-center text-slate-400 text-[12px] sm:text-[14px]">
               ไม่พบผู้ใช้งานที่ตรงกับเงื่อนไขการค้นหา
             </div>
           )}
         </div>
 
         {/* Pagination Footer */}
-        <div className="p-4 bg-slate-50/50 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[13px] text-slate-500">
+        <div className="p-4 bg-slate-50/50 border-t border-slate-100 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3 text-[12px] sm:text-[13px] text-slate-500">
           <div>
             {usersQuery.error ? usersQuery.error : `แสดง ${filteredUsers.length} จาก ${users.length} ผู้ใช้งาน`}
           </div>
@@ -280,7 +280,7 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
       {/* ========================================================================= */}
       {/* BOTTOM DISCLAIMER BANNER                                                  */}
       {/* ========================================================================= */}
-      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 flex items-center gap-4 text-blue-950">
+      <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-3 sm:p-4 flex items-start sm:items-center gap-3 text-blue-950">
         <svg width="44" height="44" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
           <path
             d="M22.75 11.375L32.2292 15.1074V22.0391C32.2292 28.4375 28.2006 33.1297 22.75 35.6891C17.2995 33.1297 13.2709 28.4375 13.2709 22.0391V15.1074L22.75 11.375Z"
@@ -297,7 +297,7 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
             strokeLinejoin="round"
           />
         </svg>
-        <div className="text-[14px]">
+        <div className="text-[12px] sm:text-[14px]">
           <div className="font-bold text-blue-900">
             AI เป็นเครื่องมือสนับสนุนการตรวจสอบภาพ
           </div>
@@ -312,7 +312,7 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
       {/* ========================================================================= */}
       {isAddModalOpen && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xl max-w-[620px] w-full p-6 sm:p-7 space-y-6 animate-in fade-in zoom-in-95 duration-150">
+          <div className="modal-panel user-form-panel bg-white rounded-2xl border border-slate-200/90 shadow-2xl max-w-[620px] w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-7 space-y-2 sm:space-y-4 animate-in fade-in zoom-in-95 duration-150">
             {/* Header */}
             <div className="flex items-start justify-between">
               <div>
@@ -322,7 +322,7 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
                 <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-0.5">
                   เพิ่มผู้ใช้งานในระบบ
                 </h3>
-                <p className="text-[13px] text-slate-500 font-normal mt-0.5">
+                <p className="text-[12px] sm:text-[13px] text-slate-500 font-normal mt-0.5">
                   ตรวจสอบข้อมูลก่อนยืนยัน
                 </p>
               </div>
@@ -335,9 +335,9 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleAddUser} className="space-y-4 text-[13px]">
+            <form onSubmit={handleAddUser} className="space-y-2 sm:space-y-4 text-[12px] sm:text-[13px]">
               {/* Row 1: ชื่อ-นามสกุล & รหัสเจ้าหน้าที่ */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
                 <div>
                   <label className="block font-medium text-slate-700 mb-1.5">
                     ชื่อ-นามสกุล<span className="text-red-500">*</span>
@@ -383,7 +383,7 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
               </div>
 
               {/* Row 3: รหัสผ่าน & ยืนยันรหัสผ่าน */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
                 <div>
                   <label className="block font-medium text-slate-700 mb-1.5">
                     รหัสผ่าน<span className="text-red-500">*</span>
@@ -432,7 +432,7 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
               </div>
 
               {/* Row 4: บทบาท & ขอบเขต/แผนก */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
                 <div>
                   <label className="block font-medium text-slate-700 mb-1.5">
                     บทบาท<span className="text-red-500">*</span>
@@ -468,9 +468,9 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
 
               {/* Footer Buttons */}
               {formError && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[13px] font-medium text-red-700">{formError}</div>
+                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[12px] sm:text-[13px] font-medium text-red-700">{formError}</div>
               )}
-              <div className="pt-4 flex items-center justify-end gap-3">
+              <div className="modal-actions pt-4 flex flex-wrap items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
@@ -496,7 +496,7 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
       {/* ========================================================================= */}
       {editingUser && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xl max-w-[620px] w-full p-6 sm:p-7 space-y-6 animate-in fade-in zoom-in-95 duration-150">
+          <div className="modal-panel user-form-panel bg-white rounded-2xl border border-slate-200/90 shadow-2xl max-w-[620px] w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-7 space-y-2 sm:space-y-4 animate-in fade-in zoom-in-95 duration-150">
             {/* Header */}
             <div className="flex items-start justify-between">
               <div>
@@ -506,7 +506,7 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
                 <h3 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-0.5">
                   แก้ไขข้อมูลผู้ใช้งาน
                 </h3>
-                <p className="text-[13px] text-slate-500 font-normal mt-0.5">
+                <p className="text-[12px] sm:text-[13px] text-slate-500 font-normal mt-0.5">
                   {editingUser.name}
                 </p>
               </div>
@@ -519,9 +519,9 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSaveEditUser} className="space-y-4 text-[13px]">
+            <form onSubmit={handleSaveEditUser} className="space-y-2 sm:space-y-4 text-[12px] sm:text-[13px]">
               {/* Row 1: ชื่อ-นามสกุล & รหัสเจ้าหน้าที่ */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
                 <div>
                   <label className="block font-medium text-slate-700 mb-1.5">
                     ชื่อ-นามสกุล<span className="text-red-500">*</span>
@@ -567,7 +567,7 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
               </div>
 
               {/* Row 3: บทบาท & ขอบเขต/แผนก */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
                 <div>
                   <label className="block font-medium text-slate-700 mb-1.5">
                     บทบาท<span className="text-red-500">*</span>
@@ -601,7 +601,7 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
                 </div>
               </div>
 
-              <label className="flex items-center gap-2.5 text-[13.5px] font-medium text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2.5 text-[12px] sm:text-[13.5px] font-medium text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={editingUser.status === 'active'}
@@ -613,9 +613,9 @@ export const UserManagement: React.FC<UserManagementProps> = () => {
 
               {/* Footer Buttons */}
               {formError && (
-                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[13px] font-medium text-red-700">{formError}</div>
+                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[12px] sm:text-[13px] font-medium text-red-700">{formError}</div>
               )}
-              <div className="pt-4 flex items-center justify-end gap-3">
+              <div className="modal-actions pt-4 flex flex-wrap items-center justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setEditingUser(null)}

@@ -1,3 +1,4 @@
+import { TableScroll } from './TableScroll';
 import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -132,19 +133,19 @@ export const ModelManagement: React.FC<ModelManagementProps> = () => {
     isAdmin && !!data?.ai_reachable && !data.training_running && data.dataset.labelled >= data.dataset.min_required;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="space-y-2 sm:space-y-4">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4">
         <div>
-          <span className="text-[13px] font-semibold text-[#1E58E6] tracking-tight">AI และโมเดล</span>
-          <h1 className="text-2xl sm:text-[30px] font-bold text-slate-900 tracking-tight mt-0.5">จัดการโมเดล AI</h1>
-          <p className="text-[13px] text-slate-500 mt-1">
+          <span className="text-[12px] sm:text-[13px] font-semibold text-[#1E58E6] tracking-tight">AI และโมเดล</span>
+          <h1 className="text-[20px] sm:text-[28px] font-bold text-slate-900 tracking-tight mt-0.5">จัดการโมเดล AI</h1>
+          <p className="text-[12px] sm:text-[13px] text-slate-500 mt-1">
             เทรนโมเดลใหม่จากผลที่บุคลากรยืนยันแล้ว ดูผลการเทรนย้อนหลัง และเลือกเวอร์ชันที่ใช้งาน
           </p>
         </div>
-        <div className="flex gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap gap-2 self-end sm:self-auto">
           <button
             onClick={() => page.reload()}
-            className="flex items-center gap-2 px-3.5 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-medium text-[13px] cursor-pointer"
+            className="flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-medium text-[12px] sm:text-[13px] cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${page.loading ? 'animate-spin' : ''}`} />
             <span>รีเฟรช</span>
@@ -162,7 +163,7 @@ export const ModelManagement: React.FC<ModelManagementProps> = () => {
                       ? `ต้องมีภาพที่ยืนยันผลแล้วอย่างน้อย ${data.dataset.min_required} ภาพ`
                       : undefined
               }
-              className="flex items-center gap-2 px-4 py-2.5 bg-[#1E58E6] hover:bg-blue-700 text-white rounded-xl font-medium text-[13px] shadow-xs cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-3 py-2 bg-[#1E58E6] hover:bg-blue-700 text-white rounded-xl font-medium text-[12px] sm:text-[13px] shadow-xs cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <Play className="w-4 h-4" />
               <span>เริ่มเทรนโมเดลใหม่</span>
@@ -172,11 +173,11 @@ export const ModelManagement: React.FC<ModelManagementProps> = () => {
       </div>
 
       {page.error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-medium text-red-700">{page.error}</div>
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[12px] sm:text-[13px] font-medium text-red-700">{page.error}</div>
       )}
       {data && !data.ai_reachable && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-medium text-amber-800 flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0" />
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] sm:text-[13px] font-medium text-amber-800 flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <div>
             ไม่สามารถเชื่อมต่อบริการ AI · แสดงประวัติที่บันทึกไว้ล่าสุด และยังเทรนหรือเปลี่ยนโมเดลไม่ได้
             {data.ai_error && <div className="font-normal mt-0.5">สาเหตุ: {data.ai_error}</div>}
@@ -184,14 +185,14 @@ export const ModelManagement: React.FC<ModelManagementProps> = () => {
         </div>
       )}
       {data && data.active && data.loaded && data.active !== data.loaded && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-medium text-red-700">
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[12px] sm:text-[13px] font-medium text-red-700">
           บริการ AI โหลด {data.active} ไม่สำเร็จ ขณะนี้ใช้ {data.loaded} แทน
         </div>
       )}
 
       {running && (
         <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-2">
-          <div className="flex items-center justify-between gap-3 text-[13.5px]">
+          <div className="flex items-center justify-between gap-3 text-[12px] sm:text-[13.5px]">
             <div className="flex items-center gap-2 font-bold text-blue-900">
               <Loader2 className="w-4 h-4 animate-spin" />
               กำลังเทรน {running.version}
@@ -209,7 +210,7 @@ export const ModelManagement: React.FC<ModelManagementProps> = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-2 sm:gap-4">
         <ActiveModelCard version={active} />
         <DatasetCard data={data} />
         {data ? (
@@ -217,7 +218,7 @@ export const ModelManagement: React.FC<ModelManagementProps> = () => {
           <ScheduleCard key={JSON.stringify(data.schedule)} schedule={data.schedule} isAdmin={isAdmin} onSaved={page.reload} />
         ) : (
           <Card icon={Clock} title="เทรนอัตโนมัติตามรอบเวลา">
-            <div className="text-[13px] text-slate-400">กำลังโหลด...</div>
+            <div className="text-[12px] sm:text-[13px] text-slate-400">กำลังโหลด...</div>
           </Card>
         )}
       </div>
@@ -225,10 +226,10 @@ export const ModelManagement: React.FC<ModelManagementProps> = () => {
       <div className="bg-white border border-slate-200 rounded-2xl shadow-2xs overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-2">
           <FileText className="w-4 h-4 text-[#1E58E6]" />
-          <h2 className="text-[15px] font-bold text-slate-900">ประวัติเวอร์ชันโมเดล</h2>
+          <h2 className="text-[12px] sm:text-[15px] font-bold text-slate-900">ประวัติเวอร์ชันโมเดล</h2>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-[13px]">
+        <TableScroll tabIndex={0} role="region" aria-label="ตารางข้อมูล เลื่อนแนวนอนเพื่อดูคอลัมน์เพิ่มเติม" className="overflow-x-auto">
+          <table className="responsive-table w-full text-[12px] sm:text-[13px] min-w-[960px]">
             <thead className="bg-slate-50 text-slate-500 text-[12px]">
               <tr>
                 <th className="text-left font-semibold px-5 py-2.5">เวอร์ชัน</th>
@@ -251,10 +252,10 @@ export const ModelManagement: React.FC<ModelManagementProps> = () => {
                       <div className="font-bold text-slate-900 break-all">{v.version}</div>
                       <div className="flex gap-1.5 mt-1">
                         {v.is_active && (
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10.5px] font-bold">ใช้งานอยู่</span>
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white table-text-secondary font-bold">ใช้งานอยู่</span>
                         )}
                         {v.is_builtin && (
-                          <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10.5px] font-bold">ตั้งต้น</span>
+                          <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 table-text-secondary font-bold">ตั้งต้น</span>
                         )}
                       </div>
                     </td>
@@ -263,7 +264,7 @@ export const ModelManagement: React.FC<ModelManagementProps> = () => {
                     </td>
                     <td className="px-3 py-3 text-slate-600">
                       {TRIGGER_LABEL[v.trigger] ?? v.trigger}
-                      {v.started_by && <div className="text-[11.5px] text-slate-400">{v.started_by.full_name}</div>}
+                      {v.started_by && <div className="table-text-secondary text-slate-400">{v.started_by.full_name}</div>}
                     </td>
                     <td className="px-3 py-3 text-right text-slate-700 whitespace-nowrap">
                       {ds ? `${ds.train} / ${ds.test}` : v.metadata?.development_n ? `${v.metadata.development_n} (CV)` : '-'}
@@ -280,7 +281,7 @@ export const ModelManagement: React.FC<ModelManagementProps> = () => {
                     <td className="px-5 py-3 text-right whitespace-nowrap space-x-2">
                       <button
                         onClick={() => setDetailId(v.id)}
-                        className="text-[12.5px] font-semibold text-[#1E58E6] hover:underline cursor-pointer"
+                        className="table-text-main font-semibold text-[#1E58E6] hover:underline cursor-pointer"
                       >
                         รายละเอียด
                       </button>
@@ -288,7 +289,7 @@ export const ModelManagement: React.FC<ModelManagementProps> = () => {
                         <button
                           onClick={() => setActivating(v)}
                           disabled={!data.ai_reachable}
-                          className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] font-semibold cursor-pointer disabled:opacity-50"
+                          className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white table-text-secondary font-semibold cursor-pointer disabled:opacity-50"
                         >
                           {v.is_builtin ? 'ย้อนกลับไปใช้' : 'ใช้งานเวอร์ชันนี้'}
                         </button>
@@ -304,8 +305,8 @@ export const ModelManagement: React.FC<ModelManagementProps> = () => {
               )}
             </tbody>
           </table>
-        </div>
-        <div className="px-5 py-3 border-t border-slate-100 text-[11.5px] text-slate-500">
+        </TableScroll>
+        <div className="px-5 py-3 border-t border-slate-100 text-[11px] sm:text-[11.5px] text-slate-500">
           ตัวเลขสีเขียว/แดง = ต่างจากโมเดลก่อนหน้า (จุดเปอร์เซ็นต์) เมื่อทดสอบกับภาพชุดเดียวกัน ·
           ชุดทดสอบเป็นผู้ป่วยที่ไม่ได้ใช้เทรน
         </div>
@@ -338,12 +339,12 @@ export const ModelManagement: React.FC<ModelManagementProps> = () => {
 };
 
 const Card: React.FC<{ icon: React.ElementType; title: string; children: React.ReactNode }> = ({ icon: Icon, title, children }) => (
-  <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-2xs space-y-3">
+  <div className="bg-white border border-slate-200 rounded-xl sm:rounded-2xl p-3 sm:p-5 shadow-2xs space-y-2 sm:space-y-3">
     <div className="flex items-center gap-2">
-      <div className="w-8 h-8 rounded-lg bg-blue-50 text-[#1E58E6] flex items-center justify-center">
+      <div className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg bg-blue-50 text-[#1E58E6] flex items-center justify-center">
         <Icon className="w-4 h-4" />
       </div>
-      <h3 className="text-[14.5px] font-bold text-slate-900">{title}</h3>
+      <h3 className="text-[13px] sm:text-[14.5px] font-bold text-slate-900">{title}</h3>
     </div>
     {children}
   </div>
@@ -355,15 +356,15 @@ const ActiveModelCard: React.FC<{ version: ModelVersion | null }> = ({ version }
     <Card icon={BrainCircuit} title="โมเดลที่ใช้งานอยู่">
       {version ? (
         <div className="space-y-2.5">
-          <div className="font-extrabold text-slate-900 text-[14px] break-all">{version.version}</div>
+          <div className="font-extrabold text-slate-900 text-[12px] sm:text-[14px] break-all">{version.version}</div>
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-xl bg-slate-50 p-3">
-              <div className="text-[11.5px] text-slate-500">Condition accuracy</div>
-              <div className="text-xl font-extrabold text-slate-900">{h ? pct(h.condition) : '-'}</div>
+              <div className="text-[11px] sm:text-[11.5px] text-slate-500">Condition accuracy</div>
+              <div className="text-[16px] sm:text-xl font-extrabold text-slate-900">{h ? pct(h.condition) : '-'}</div>
             </div>
             <div className="rounded-xl bg-slate-50 p-3">
-              <div className="text-[11.5px] text-slate-500">Grade accuracy</div>
-              <div className="text-xl font-extrabold text-slate-900">{h ? pct(h.grade) : '-'}</div>
+              <div className="text-[11px] sm:text-[11.5px] text-slate-500">Grade accuracy</div>
+              <div className="text-[16px] sm:text-xl font-extrabold text-slate-900">{h ? pct(h.grade) : '-'}</div>
             </div>
           </div>
           <div className="text-[12px] text-slate-500">
@@ -374,7 +375,7 @@ const ActiveModelCard: React.FC<{ version: ModelVersion | null }> = ({ version }
           </div>
         </div>
       ) : (
-        <div className="text-[13px] text-slate-400">ยังไม่ทราบ (บริการ AI ยังไม่ตอบกลับ)</div>
+        <div className="text-[12px] sm:text-[13px] text-slate-400">ยังไม่ทราบ (บริการ AI ยังไม่ตอบกลับ)</div>
       )}
     </Card>
   );
@@ -388,10 +389,10 @@ const DatasetCard: React.FC<{ data: ModelVersionsPage | null }> = ({ data }) => 
       {ds ? (
         <div className="space-y-2.5">
           <div className="flex items-end gap-2">
-            <span className="text-2xl font-extrabold text-slate-900">{ds.labelled}</span>
-            <span className="text-[12.5px] text-slate-500 pb-1">ภาพที่ยืนยันผลแล้ว · ผู้ป่วย {ds.patients} คน</span>
+            <span className="text-[18px] sm:text-2xl font-extrabold text-slate-900">{ds.labelled}</span>
+            <span className="text-[11px] sm:text-[12.5px] text-slate-500 pb-0.5">ภาพที่ยืนยันผลแล้ว · ผู้ป่วย {ds.patients} คน</span>
           </div>
-          <div className="text-[12.5px] text-slate-600">
+          <div className="text-[11px] sm:text-[12.5px] text-slate-600">
             ใหม่ตั้งแต่เทรนครั้งล่าสุด <span className="font-bold text-slate-900">{ds.new_since_last_training}</span> ภาพ
           </div>
           {ds.labelled < ds.min_required && (
@@ -399,13 +400,13 @@ const DatasetCard: React.FC<{ data: ModelVersionsPage | null }> = ({ data }) => 
               <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
                 <div className="h-full bg-amber-500" style={{ width: `${ratio * 100}%` }} />
               </div>
-              <div className="text-[11.5px] text-amber-700">ต้องมีอย่างน้อย {ds.min_required} ภาพจึงจะเทรนได้</div>
+              <div className="text-[11px] sm:text-[11.5px] text-amber-700">ต้องมีอย่างน้อย {ds.min_required} ภาพจึงจะเทรนได้</div>
             </div>
           )}
           <Counts title="ภาวะ" values={ds.condition} />
           <Counts title="Grade" values={ds.grade} />
           {Object.keys(ds.excluded).length > 0 && (
-            <div className="text-[11.5px] text-slate-500 space-y-0.5 pt-1 border-t border-slate-100">
+            <div className="text-[11px] sm:text-[11.5px] text-slate-500 space-y-0.5 pt-1 border-t border-slate-100">
               <div className="font-semibold text-slate-600 pt-1.5">ไม่ได้นำมาเทรน</div>
               {Object.entries(ds.excluded).map(([k, n]) => (
                 <div key={k}>{excludedLabel(k)}: {n} ภาพ</div>
@@ -414,7 +415,7 @@ const DatasetCard: React.FC<{ data: ModelVersionsPage | null }> = ({ data }) => 
           )}
         </div>
       ) : (
-        <div className="text-[13px] text-slate-400">กำลังโหลด...</div>
+        <div className="text-[12px] sm:text-[13px] text-slate-400">กำลังโหลด...</div>
       )}
     </Card>
   );
@@ -451,7 +452,7 @@ const ScheduleCard: React.FC<{ schedule: ModelVersionsPage['schedule']; isAdmin:
 
   return (
     <Card icon={Clock} title="เทรนอัตโนมัติตามรอบเวลา">
-      <label className="flex items-center justify-between gap-3 text-[13px] font-medium text-slate-700">
+      <label className="flex items-center justify-between gap-3 text-[12px] sm:text-[13px] font-medium text-slate-700">
         <span>เปิดการเทรนอัตโนมัติ</span>
         <input
           type="checkbox"
@@ -461,7 +462,7 @@ const ScheduleCard: React.FC<{ schedule: ModelVersionsPage['schedule']; isAdmin:
           className="w-4 h-4 accent-[#1E58E6]"
         />
       </label>
-      <label className="flex items-center justify-between gap-3 text-[13px] text-slate-700">
+      <label className="flex items-center justify-between gap-3 text-[12px] sm:text-[13px] text-slate-700">
         <span>เทรนทุก (วัน)</span>
         <input
           type="number"
@@ -469,10 +470,10 @@ const ScheduleCard: React.FC<{ schedule: ModelVersionsPage['schedule']; isAdmin:
           value={days}
           disabled={!isAdmin}
           onChange={(e) => setDays(Number(e.target.value))}
-          className="w-20 px-2 py-1.5 rounded-lg border border-slate-200 text-right"
+          className="w-16 sm:w-20 h-8 shrink-0 px-2 py-1 rounded-lg border border-slate-200 text-right text-[12px]! sm:text-[13px]! focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </label>
-      <label className="flex items-center justify-between gap-3 text-[13px] text-slate-700">
+      <label className="flex items-center justify-between gap-3 text-[12px] sm:text-[13px] text-slate-700">
         <span>เมื่อมีภาพยืนยันใหม่อย่างน้อย</span>
         <input
           type="number"
@@ -480,18 +481,18 @@ const ScheduleCard: React.FC<{ schedule: ModelVersionsPage['schedule']; isAdmin:
           value={minNew}
           disabled={!isAdmin}
           onChange={(e) => setMinNew(Number(e.target.value))}
-          className="w-20 px-2 py-1.5 rounded-lg border border-slate-200 text-right"
+          className="w-16 sm:w-20 h-8 shrink-0 px-2 py-1 rounded-lg border border-slate-200 text-right text-[12px]! sm:text-[13px]! focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
       </label>
-      <p className="text-[11.5px] text-slate-500 leading-relaxed">
+      <p className="text-[11px] sm:text-[11.5px] text-slate-500 leading-relaxed">
         โมเดลที่เทรนอัตโนมัติจะยังไม่ถูกใช้กับผู้ป่วย จนกว่าผู้ดูแลระบบจะตรวจผลและกด “ใช้งานเวอร์ชันนี้”
       </p>
       {isAdmin && (
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
           <button
             onClick={save}
             disabled={saving}
-            className="px-3.5 py-2 bg-[#1E58E6] hover:bg-blue-700 text-white rounded-lg text-[12.5px] font-semibold cursor-pointer disabled:opacity-60"
+            className="px-3 py-2 bg-[#1E58E6] hover:bg-blue-700 text-white rounded-lg text-[12px] sm:text-[13px] font-semibold cursor-pointer disabled:opacity-60"
           >
             {saving ? 'กำลังบันทึก...' : 'บันทึก'}
           </button>
@@ -522,9 +523,9 @@ const MetricRow: React.FC<{ label: string; field: keyof ClassMetrics; next?: Cla
 
 const Confusion: React.FC<{ title: string; labels: string[]; matrix?: number[][] }> = ({ title, labels, matrix }) =>
   matrix ? (
-    <div>
+    <TableScroll className="min-w-0 overflow-x-auto">
       <div className="text-[12px] font-semibold text-slate-600 mb-1">{title}</div>
-      <table className="text-[11.5px] border border-slate-200">
+      <table className="responsive-table text-[11px] sm:text-[11.5px] border border-slate-200">
         <thead>
           <tr>
             <th className="px-2 py-1 bg-slate-50 text-slate-400 font-medium">จริง \ ทาย</th>
@@ -546,7 +547,7 @@ const Confusion: React.FC<{ title: string; labels: string[]; matrix?: number[][]
           ))}
         </tbody>
       </table>
-    </div>
+    </TableScroll>
   ) : null;
 
 const ModalShell: React.FC<{ title: string; subtitle?: string; wide?: boolean; onClose: () => void; children: React.ReactNode }> = ({
@@ -557,7 +558,7 @@ const ModalShell: React.FC<{ title: string; subtitle?: string; wide?: boolean; o
   children
 }) => (
   <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div className={`bg-white rounded-3xl w-full ${wide ? 'max-w-[860px]' : 'max-w-[540px]'} max-h-[90vh] overflow-y-auto p-6 sm:p-7 space-y-5 shadow-2xl relative`}>
+    <div className={`modal-panel bg-white rounded-3xl w-full ${wide ? 'max-w-[860px]' : 'max-w-[540px]'} max-h-[90dvh] overflow-y-auto p-6 sm:p-7 space-y-5 shadow-2xl relative`}>
       <button
         onClick={onClose}
         className="absolute top-6 right-6 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer"
@@ -566,8 +567,8 @@ const ModalShell: React.FC<{ title: string; subtitle?: string; wide?: boolean; o
       </button>
       <div className="pr-10">
         <span className="text-[11px] font-bold text-[#1E58E6] tracking-wider uppercase block">PEDIVEINCARE AI</span>
-        <h2 className="text-xl font-extrabold text-slate-900 tracking-tight mt-0.5 break-all">{title}</h2>
-        {subtitle && <p className="text-slate-500 text-[13px] mt-0.5">{subtitle}</p>}
+        <h2 className="text-[16px] sm:text-xl font-extrabold text-slate-900 tracking-tight mt-0.5 break-all">{title}</h2>
+        {subtitle && <p className="text-slate-500 text-[12px] sm:text-[13px] mt-0.5">{subtitle}</p>}
       </div>
       {children}
     </div>
@@ -592,9 +593,9 @@ const VersionDetailModal: React.FC<{ id: number; onClose: () => void }> = ({ id,
 
   return (
     <ModalShell title={v?.version ?? 'กำลังโหลด...'} subtitle={v ? `${STATE_LABEL[v.state] ?? v.state} · ${TRIGGER_LABEL[v.trigger] ?? v.trigger}` : undefined} wide onClose={onClose}>
-      {detail.error && <div className="text-[13px] text-red-600">{detail.error}</div>}
+      {detail.error && <div className="text-[12px] sm:text-[13px] text-red-600">{detail.error}</div>}
       {v && (
-        <div className="space-y-5 text-[13px]">
+        <div className="space-y-3 sm:space-y-5 text-[12px] sm:text-[13px]">
           {v.error && (
             <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">{v.error}</div>
           )}
@@ -609,10 +610,11 @@ const VersionDetailModal: React.FC<{ id: number; onClose: () => void }> = ({ id,
           {next && (
             <div className="space-y-3">
               <h3 className="font-bold text-slate-900">ผลทดสอบ (ผู้ป่วยที่ไม่ได้ใช้เทรน {next.condition.n} ภาพ)</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-4">
                 {(['condition', 'grade'] as const).map((task) => (
-                  <table key={task} className="w-full">
-                    <thead className="text-[11.5px] text-slate-400">
+                  <TableScroll key={task}>
+                  <table className="responsive-table w-full min-w-[440px]">
+                    <thead className="text-[11px] sm:text-[11.5px] text-slate-400">
                       <tr>
                         <th className="text-left font-semibold">{task === 'condition' ? 'INF / PHL' : 'Grade 1–4'}</th>
                         <th className="text-right font-semibold">เวอร์ชันนี้</th>
@@ -626,9 +628,10 @@ const VersionDetailModal: React.FC<{ id: number; onClose: () => void }> = ({ id,
                       <MetricRow label="Macro F1" field="macro_f1" next={next[task]} base={base?.[task]} />
                     </tbody>
                   </table>
+                  </TableScroll>
                 ))}
               </div>
-              <div className="flex flex-wrap gap-6">
+              <div className="flex flex-wrap gap-4">
                 <Confusion title="Condition (เวอร์ชันนี้)" labels={['INF', 'PHL']} matrix={next.condition.confusion_matrix} />
                 <Confusion title="Grade (เวอร์ชันนี้)" labels={['1', '2', '3', '4']} matrix={next.grade.confusion_matrix} />
               </div>
@@ -637,7 +640,7 @@ const VersionDetailModal: React.FC<{ id: number; onClose: () => void }> = ({ id,
           {!next && m?.oof_condition && (
             <div className="space-y-2">
               <h3 className="font-bold text-slate-900">ผลจากผู้พัฒนาโมเดลตั้งต้น (cross-validation {m.development_n} ภาพ)</h3>
-              <div className="flex flex-wrap gap-6">
+              <div className="flex flex-wrap gap-4">
                 <Confusion title={`Condition · acc ${pct(m.oof_condition.accuracy)}`} labels={['INF', 'PHL']} matrix={m.oof_condition.confusion_matrix} />
                 <Confusion title={`Grade · acc ${pct(m.oof_grade?.accuracy)}`} labels={['1', '2', '3', '4']} matrix={m.oof_grade?.confusion_matrix} />
               </div>
@@ -675,7 +678,7 @@ const VersionDetailModal: React.FC<{ id: number; onClose: () => void }> = ({ id,
               <h3 className="font-bold text-slate-900 flex items-center gap-2">
                 Training log {live && <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1E58E6]" />}
               </h3>
-              <pre className="bg-slate-900 text-slate-100 text-[11.5px] leading-relaxed rounded-xl p-4 max-h-80 overflow-auto whitespace-pre-wrap">
+              <pre className="bg-slate-900 text-slate-100 text-[11px] sm:text-[11.5px] leading-relaxed rounded-xl p-4 max-h-80 overflow-auto whitespace-pre-wrap">
                 {v.log || 'ยังไม่มี log'}
               </pre>
             </div>
@@ -688,7 +691,7 @@ const VersionDetailModal: React.FC<{ id: number; onClose: () => void }> = ({ id,
 
 const Info: React.FC<{ label: string; value: string }> = ({ label, value }) => (
   <div className="rounded-xl bg-slate-50 p-3">
-    <div className="text-[11.5px] text-slate-500">{label}</div>
+    <div className="text-[11px] sm:text-[11.5px] text-slate-500">{label}</div>
     <div className="font-bold text-slate-900 break-all">{value}</div>
   </div>
 );
@@ -715,7 +718,7 @@ const ActivateModal: React.FC<{ version: ModelVersion; current: ModelVersion | n
   };
   return (
     <ModalShell title={version.is_builtin ? 'ย้อนกลับไปใช้โมเดลตั้งต้น' : 'ใช้งานโมเดลเวอร์ชันนี้'} onClose={onClose}>
-      <div className="border border-slate-200 rounded-2xl divide-y divide-slate-100 text-[13.5px]">
+      <div className="border border-slate-200 rounded-2xl divide-y divide-slate-100 text-[12px] sm:text-[13.5px]">
         <div className="p-3.5 flex justify-between gap-3">
           <span className="text-slate-400">ปัจจุบัน</span>
           <span className="font-bold text-slate-900 text-right break-all">{current?.version ?? '-'}</span>
@@ -741,13 +744,13 @@ const ActivateModal: React.FC<{ version: ModelVersion; current: ModelVersion | n
           เปลี่ยนกลับได้ตลอดจากหน้านี้ ผลของ AI ยังต้องให้บุคลากรยืนยันเสมอ
         </span>
       </div>
-      {error && <div className="text-[13px] text-red-600">{error}</div>}
-      <div className="flex justify-end gap-2">
-        <button onClick={onClose} className="px-4 py-2.5 rounded-xl border border-slate-200 text-[13px] font-medium cursor-pointer">ยกเลิก</button>
+      {error && <div className="text-[12px] sm:text-[13px] text-red-600">{error}</div>}
+      <div className="modal-actions flex flex-wrap justify-end gap-2">
+        <button onClick={onClose} className="px-4 py-2.5 rounded-xl border border-slate-200 text-[12px] sm:text-[13px] font-medium cursor-pointer">ยกเลิก</button>
         <button
           onClick={confirm}
           disabled={saving}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-semibold cursor-pointer disabled:opacity-60"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[12px] sm:text-[13px] font-semibold cursor-pointer disabled:opacity-60"
         >
           {version.is_builtin ? <RotateCcw className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />}
           {saving ? 'กำลังเปลี่ยน...' : 'ยืนยัน'}
@@ -780,7 +783,7 @@ const TrainModal: React.FC<{ data: ModelVersionsPage; onClose: () => void; onSta
   };
   return (
     <ModalShell title="เริ่มเทรนโมเดลใหม่" subtitle={`เทรนต่อจาก ${data.active ?? '-'}`} onClose={onClose}>
-      <div className="border border-slate-200 rounded-2xl divide-y divide-slate-100 text-[13.5px]">
+      <div className="border border-slate-200 rounded-2xl divide-y divide-slate-100 text-[12px] sm:text-[13.5px]">
         <div className="p-3.5 flex justify-between">
           <span className="text-slate-400">ภาพที่ยืนยันผลแล้ว</span>
           <span className="font-bold text-slate-900">{ds.labelled} ภาพ · {ds.patients} คน</span>
@@ -790,7 +793,7 @@ const TrainModal: React.FC<{ data: ModelVersionsPage; onClose: () => void; onSta
           <span className="font-bold text-slate-900">{ds.new_since_last_training} ภาพ</span>
         </div>
       </div>
-      <label className="block space-y-1.5 text-[13px]">
+      <label className="block space-y-1.5 text-[12px] sm:text-[13px]">
         <span className="font-semibold text-slate-700">จำนวนรอบการเทรน (epochs)</span>
         <input
           type="number"
@@ -801,7 +804,7 @@ const TrainModal: React.FC<{ data: ModelVersionsPage; onClose: () => void; onSta
           className="w-28 px-3 py-2 rounded-lg border border-slate-200"
         />
       </label>
-      <label className="block space-y-1.5 text-[13px]">
+      <label className="block space-y-1.5 text-[12px] sm:text-[13px]">
         <span className="font-semibold text-slate-700">หมายเหตุ (ไม่บังคับ)</span>
         <textarea
           value={notes}
@@ -815,13 +818,13 @@ const TrainModal: React.FC<{ data: ModelVersionsPage; onClose: () => void; onSta
         ระบบแยกผู้ป่วยประมาณ 20% ไว้ทดสอบ แล้วเทียบผลกับโมเดลปัจจุบันบนภาพชุดเดียวกัน
         เมื่อเทรนเสร็จ โมเดลใหม่จะยังไม่ถูกใช้งานจนกว่าจะกด “ใช้งานเวอร์ชันนี้”
       </p>
-      {error && <div className="text-[13px] text-red-600">{error}</div>}
-      <div className="flex justify-end gap-2">
-        <button onClick={onClose} className="px-4 py-2.5 rounded-xl border border-slate-200 text-[13px] font-medium cursor-pointer">ยกเลิก</button>
+      {error && <div className="text-[12px] sm:text-[13px] text-red-600">{error}</div>}
+      <div className="modal-actions flex flex-wrap justify-end gap-2">
+        <button onClick={onClose} className="px-4 py-2.5 rounded-xl border border-slate-200 text-[12px] sm:text-[13px] font-medium cursor-pointer">ยกเลิก</button>
         <button
           onClick={start}
           disabled={saving || epochs < 1 || epochs > 100}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E58E6] hover:bg-blue-700 text-white text-[13px] font-semibold cursor-pointer disabled:opacity-60"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E58E6] hover:bg-blue-700 text-white text-[12px] sm:text-[13px] font-semibold cursor-pointer disabled:opacity-60"
         >
           <Play className="w-4 h-4" />
           {saving ? 'กำลังเริ่ม...' : 'เริ่มเทรน'}

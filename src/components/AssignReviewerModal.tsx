@@ -51,13 +51,13 @@ export const AssignReviewerModal: React.FC<AssignReviewerModalProps> = ({
     <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto animate-fadeIn">
       {/* Toast Notification Banner */}
       {showToast && (
-        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-60 bg-emerald-600 text-white px-6 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-[14px] font-bold animate-bounce">
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 w-max max-w-[calc(100vw-2rem)] z-60 bg-emerald-600 text-white px-6 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-[14px] font-bold animate-bounce">
           <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
           <span>ส่งมอบการทบทวนให้บุคลากรเรียบร้อยแล้ว</span>
         </div>
       )}
 
-      <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative border border-slate-100 animate-scaleUp max-h-[92vh] overflow-y-auto">
+      <div className="modal-panel bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl relative border border-slate-100 animate-scaleUp max-h-[92dvh] overflow-y-auto">
         {/* Top Close Button */}
         <button
           onClick={onClose}
@@ -92,7 +92,7 @@ export const AssignReviewerModal: React.FC<AssignReviewerModalProps> = ({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="ค้นหา ID เจ้าหน้าที่ / ชื่อเจ้าหน้าที่"
-            className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-[13.5px] text-slate-800 font-medium placeholder:text-slate-400 focus:outline-none focus:border-[#1E58E6] focus:ring-2 focus:ring-blue-500/10 transition-all shadow-2xs"
+            className="search-input w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-slate-800 font-medium placeholder:text-slate-400 focus:outline-none focus:border-[#1E58E6] focus:ring-2 focus:ring-blue-500/10 transition-all shadow-2xs"
           />
         </div>
 
@@ -147,7 +147,7 @@ export const AssignReviewerModal: React.FC<AssignReviewerModalProps> = ({
         )}
 
         {/* Modal Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+        <div className="modal-actions flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-100">
           <button
             onClick={onClose}
             className="px-6 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-[14px] rounded-xl shadow-2xs transition-colors cursor-pointer"
